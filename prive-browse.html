@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privé Chef — Browse chefs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #fdfcf8; --sand-deep: #f4f0e6; --ocean: #1a6b8a; --ocean-deep: #124d64;
+    --ink: #16303b; --mist: #5c7681; --line: #e3ddd0; --gold: #d4b26a; --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: var(--sand); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(253,252,248,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--ocean); text-decoration: none; letter-spacing: -0.02em; }
+  .logo span { color: var(--ink); }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--mist); font-size: 14px; font-weight: 500; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: var(--white); }
+  .btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: 14px; padding: 11px 22px; border-radius: 999px; border: none; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: var(--ocean); color: var(--white); }
+  .btn-primary:hover { background: var(--ocean-deep); }
+
+  .search-bar { background: var(--white); border-bottom: 1px solid var(--line); padding: 18px 0; }
+  .search-bar .wrap { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .field { flex: 1; min-width: 140px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--mist); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .06em; }
+  .field select, .field input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 14px; background: var(--sand); color: var(--ink); }
+
+  .layout { display: grid; grid-template-columns: 240px 1fr; gap: 36px; padding: 36px 0 72px; }
+  aside h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--mist); margin-bottom: 14px; }
+  .filter-group { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 20px; }
+  .filter-group:last-child { border-bottom: none; }
+  .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 5px 0; cursor: pointer; }
+  .check-row input { accent-color: var(--ocean); width: 15px; height: 15px; }
+  .check-row .count { margin-left: auto; font-size: 12px; color: var(--mist); }
+
+  h1 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 30px; letter-spacing: -0.015em; margin-bottom: 4px; }
+  .result-sub { font-size: 14px; color: var(--mist); margin-bottom: 26px; }
+  h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 21px; margin: 36px 0 6px; }
+  .group-sub { font-size: 13.5px; color: var(--mist); margin-bottom: 18px; }
+
+  .chef-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .chef-card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: transform .18s, box-shadow .18s; text-decoration: none; color: var(--ink); display: block; }
+  .chef-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(22,48,59,.09); }
+  .chef-photo { height: 170px; position: relative; }
+  .chef-photo .tag { position: absolute; top: 12px; left: 12px; background: rgba(253,252,248,.94); font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; }
+  .chef-photo .travel { position: absolute; top: 12px; right: 12px; background: var(--gold); color: #3a2c10; font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 999px; }
+  .chef-photo::after { content: 'photo'; color: rgba(255,255,255,.5); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .ph-1 { background: linear-gradient(160deg,#2b8aae,#1a6b8a); } .ph-2 { background: linear-gradient(160deg,#e0a05c,#c07f38); }
+  .ph-3 { background: linear-gradient(160deg,#4a9b8a,#2e7466); } .ph-4 { background: linear-gradient(160deg,#8a6aae,#5f4685); }
+  .ph-5 { background: linear-gradient(160deg,#ae5c6c,#84394a); } .ph-6 { background: linear-gradient(160deg,#5c7681,#3d525c); }
+  .chef-body { padding: 16px 18px 18px; }
+  .chef-name { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+  .chef-name h4 { font-size: 16px; font-weight: 600; }
+  .rating { font-size: 13px; font-weight: 600; }
+  .chef-meta { font-size: 13px; color: var(--mist); margin-bottom: 12px; }
+  .chef-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; }
+  .price { font-size: 13px; color: var(--mist); }
+  .price strong { font-family: 'Fraunces', serif; font-size: 18px; color: var(--ink); font-weight: 600; }
+  .view { font-size: 13.5px; font-weight: 600; color: var(--ocean); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { display: none; }
+    .chef-grid { grid-template-columns: 1fr; }
+    .nav-links a:not(.btn) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="prive-homepage.html">Privé <span>Chef</span></a>
+    <div class="nav-links">
+      <a href="prive-browse.html">Browse chefs</a>
+      <a href="prive-homepage.html#how">How it works</a>
+      <a href="prive-account-flows.html">Sign in</a>
+      <a href="prive-browse.html" class="btn btn-primary">Book a chef</a>
+    </div>
+  </div>
+</nav>
+
+<div class="search-bar">
+  <div class="wrap">
+    <div class="field"><label>Country</label><select><option>United Kingdom</option><option>Spain</option><option>Portugal</option></select></div>
+    <div class="field"><label>City or region</label><input type="text" value="London"></div>
+    <div class="field"><label>Date</label><input type="date"></div>
+    <div class="field"><label>Guests</label><select><option>4 guests</option><option>2 guests</option><option>6 guests</option><option>8+</option></select></div>
+    <button class="btn btn-primary">Search</button>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <aside>
+    <div class="filter-group">
+      <h3>Cuisine</h3>
+      <label class="check-row"><input type="checkbox" checked> Fine dining <span class="count">4</span></label>
+      <label class="check-row"><input type="checkbox"> Mediterranean <span class="count">3</span></label>
+      <label class="check-row"><input type="checkbox"> BBQ &amp; grill <span class="count">2</span></label>
+      <label class="check-row"><input type="checkbox"> Asian <span class="count">2</span></label>
+      <label class="check-row"><input type="checkbox"> Vegan &amp; plant based <span class="count">1</span></label>
+    </div>
+    <div class="filter-group">
+      <h3>Price per person</h3>
+      <label class="check-row"><input type="checkbox"> Under €50 <span class="count">3</span></label>
+      <label class="check-row"><input type="checkbox" checked> €50 – €100 <span class="count">5</span></label>
+      <label class="check-row"><input type="checkbox"> €100+ <span class="count">2</span></label>
+    </div>
+    <div class="filter-group">
+      <h3>Chef type</h3>
+      <label class="check-row"><input type="checkbox" checked> Local chefs</label>
+      <label class="check-row"><input type="checkbox" checked> Willing to travel here</label>
+    </div>
+    <div class="filter-group">
+      <h3>Rating</h3>
+      <label class="check-row"><input type="checkbox"> 4.5 ★ and up</label>
+    </div>
+  </aside>
+
+  <main>
+    <h1>Private chefs in London</h1>
+    <p class="result-sub">6 chefs available for your dates · 3 local, 3 willing to travel</p>
+
+    <h2>Local chefs</h2>
+    <p class="group-sub">Based in and around London</p>
+    <div class="chef-grid">
+      <a class="chef-card" href="prive-profile.html">
+        <div class="chef-photo ph-4"><span class="tag">Modern British</span></div>
+        <div class="chef-body">
+          <div class="chef-name"><h4>Eleanor W.</h4><span class="rating">★ 4.9</span></div>
+          <p class="chef-meta">Hackney, London · 120+ dinners</p>
+          <div class="chef-foot"><p class="price"><strong>€95</strong> / person</p><span class="view">View profile →</span></div>
+        </div>
+      </a>
+      <a class="chef-card" href="prive-profile.html">
+        <div class="chef-photo ph-5"><span class="tag">Asian fusion</span></div>
+        <div class="chef-body">
+          <div class="chef-name"><h4>Daniel K.</h4><span class="rating">★ 4.7</span></div>
+          <p class="chef-meta">Camden, London · 80+ dinners</p>
+          <div class="chef-foot"><p class="price"><strong>€70</strong> / person</p><span class="view">View profile →</span></div>
+        </div>
+      </a>
+      <a class="chef-card" href="prive-profile.html">
+        <div class="chef-photo ph-6"><span class="tag">Plant based</span></div>
+        <div class="chef-body">
+          <div class="chef-name"><h4>Priya S.</h4><span class="rating">★ 5.0</span></div>
+          <p class="chef-meta">Richmond, London · 35+ dinners</p>
+          <div class="chef-foot"><p class="price"><strong>€60</strong> / person</p><span class="view">View profile →</span></div>
+        </div>
+      </a>
+    </div>
+
+    <h2>Chefs who'll travel to London</h2>
+    <p class="group-sub">Based elsewhere — travel costs agreed with the chef before you confirm</p>
+    <div class="chef-grid">
+      <a class="chef-card" href="prive-profile.html">
+        <div class="chef-photo ph-2"><span class="tag">Modern Canarian</span><span class="travel">Travels internationally</span></div>
+        <div class="chef-body">
+          <div class="chef-name"><h4>Marco C.</h4><span class="rating">★ 4.9</span></div>
+          <p class="chef-meta">Lisbon, Portugal · 90+ dinners</p>
+          <div class="chef-foot"><p class="price"><strong>€85</strong> / person</p><span class="view">View profile →</span></div>
+        </div>
+      </a>
+      <a class="chef-card" href="prive-profile.html">
+        <div class="chef-photo ph-1"><span class="tag">Seafood &amp; paella</span><span class="travel">Travels internationally</span></div>
+        <div class="chef-body">
+          <div class="chef-name"><h4>Lucía P.</h4><span class="rating">★ 4.8</span></div>
+          <p class="chef-meta">Lanzarote, Spain · 60+ dinners</p>
+          <div class="chef-foot"><p class="price"><strong>€45</strong> / person</p><span class="view">View profile →</span></div>
+        </div>
+      </a>
+      <a class="chef-card" href="prive-profile.html">
+        <div class="chef-photo ph-3"><span class="tag">French classics</span><span class="travel">Travels internationally</span></div>
+        <div class="chef-body">
+          <div class="chef-name"><h4>Amélie D.</h4><span class="rating">★ 4.8</span></div>
+          <p class="chef-meta">Lyon, France · 150+ dinners</p>
+          <div class="chef-foot"><p class="price"><strong>€110</strong> / person</p><span class="view">View profile →</span></div>
+        </div>
+      </a>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

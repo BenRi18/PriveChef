@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marco C. — Private chef · Privé Chef</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #fdfcf8; --sand-deep: #f4f0e6; --ocean: #1a6b8a; --ocean-deep: #124d64;
+    --ink: #16303b; --mist: #5c7681; --line: #e3ddd0; --gold: #d4b26a; --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: var(--sand); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(253,252,248,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--ocean); text-decoration: none; letter-spacing: -0.02em; }
+  .logo span { color: var(--ink); }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--mist); font-size: 14px; font-weight: 500; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: var(--white); }
+  .btn { display: inline-block; text-align: center; text-decoration: none; font-weight: 600; font-size: 14px; padding: 11px 22px; border-radius: 999px; border: none; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: var(--ocean); color: var(--white); }
+  .btn-primary:hover { background: var(--ocean-deep); }
+
+  .crumbs { font-size: 13px; color: var(--mist); padding: 18px 0 0; }
+  .crumbs a { color: var(--mist); text-decoration: none; }
+  .crumbs a:hover { color: var(--ink); }
+
+  .gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 160px 160px; gap: 10px; margin: 16px 0 28px; border-radius: 18px; overflow: hidden; }
+  .g { position: relative; }
+  .g::after { content: 'photo'; color: rgba(255,255,255,.5); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .g1 { grid-row: span 2; background: linear-gradient(160deg,#e0a05c,#c07f38); }
+  .g2 { background: linear-gradient(160deg,#2b8aae,#1a6b8a); }
+  .g3 { background: linear-gradient(160deg,#4a9b8a,#2e7466); }
+  .g4 { background: linear-gradient(160deg,#8a6aae,#5f4685); }
+  .g5 { background: linear-gradient(160deg,#ae5c6c,#84394a); }
+
+  .layout { display: grid; grid-template-columns: 1fr 360px; gap: 44px; padding-bottom: 80px; align-items: start; }
+  h1 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 34px; letter-spacing: -0.015em; line-height: 1.15; }
+  .headline { font-size: 16px; color: var(--mist); margin: 4px 0 10px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: var(--sand-deep); color: var(--ink); }
+  .badge.gold { background: rgba(212,178,106,.2); color: #8a6a2a; }
+  .badge.ocean { background: rgba(26,107,138,.1); color: var(--ocean); }
+
+  section { border-top: 1px solid var(--line); padding: 26px 0; }
+  h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 21px; margin-bottom: 12px; }
+  .bio { font-size: 15px; color: var(--ink); max-width: 62ch; }
+  .bio p + p { margin-top: 10px; }
+
+  .menu { border: 1px solid var(--line); border-radius: 14px; background: var(--white); padding: 20px 22px; margin-bottom: 14px; }
+  .menu-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .menu-head h3 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; }
+  .menu-head .p { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; }
+  .menu-head .p small { font-family: 'Inter'; font-size: 12px; color: var(--mist); font-weight: 400; }
+  .menu ul { list-style: none; }
+  .menu li { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--sand-deep); }
+  .menu li:last-child { border-bottom: none; }
+  .menu li span:last-child { color: var(--mist); font-size: 13px; }
+
+  .review { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .review:last-child { border-bottom: none; }
+  .review-head { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px; }
+  .review-head strong { font-weight: 600; }
+  .review-head .stars { color: var(--gold); }
+  .review p { font-size: 14px; color: var(--mist); }
+
+  .book-card { position: sticky; top: 84px; background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 12px 32px rgba(22,48,59,.06); }
+  .book-price { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+  .book-price strong { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; }
+  .book-price span { font-size: 14px; color: var(--mist); }
+  .book-note { font-size: 13px; color: var(--mist); margin-bottom: 18px; }
+  .book-card label { display: block; font-size: 11px; font-weight: 600; color: var(--mist); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .06em; }
+  .book-card input, .book-card select { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 14px; background: var(--sand); color: var(--ink); margin-bottom: 14px; }
+  .book-card .btn { width: 100%; padding: 14px; font-size: 15px; }
+  .book-fine { text-align: center; font-size: 12px; color: var(--mist); margin-top: 12px; }
+  .resp { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #4a9b6a; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 140px 140px; }
+    .g4, .g5 { display: none; }
+    .book-card { position: static; }
+    .nav-links a:not(.btn) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="prive-homepage.html">Privé <span>Chef</span></a>
+    <div class="nav-links">
+      <a href="prive-browse.html">Browse chefs</a>
+      <a href="prive-homepage.html#how">How it works</a>
+      <a href="prive-account-flows.html">Sign in</a>
+      <a href="prive-booking.html" class="btn btn-primary">Request booking</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <p class="crumbs"><a href="prive-homepage.html">Home</a> · <a href="prive-browse.html">London</a> · Marco C.</p>
+
+  <div class="gallery">
+    <div class="g g1"></div><div class="g g2"></div><div class="g g3"></div><div class="g g4"></div><div class="g g5"></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <h1>Marco C.</h1>
+      <p class="headline">Modern Canarian tasting menus · Based in Lisbon, Portugal</p>
+      <div class="badges">
+        <span class="badge ocean">✓ Verified chef</span>
+        <span class="badge gold">Travels internationally</span>
+        <span class="badge">★ 4.9 · 74 reviews</span>
+        <span class="badge">90+ dinners cooked</span>
+        <span class="badge">English · Spanish · Portuguese</span>
+      </div>
+
+      <section>
+        <h2>About Marco</h2>
+        <div class="bio">
+          <p>Fifteen years across kitchens in Tenerife, San Sebastián and Lisbon, including four in a Michelin-starred house. Marco cooks a modern take on Canarian and coastal Iberian food — whatever the market has that morning decides the menu.</p>
+          <p>He travels with his own knives and a very calm energy, takes over your kitchen for the evening, and leaves it cleaner than he found it.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Menus</h2>
+        <div class="menu">
+          <div class="menu-head"><h3>Atlantic tasting menu</h3><p class="p">€85 <small>/ person · min 2</small></p></div>
+          <ul>
+            <li><span>Gambas al ajillo</span><span>garlic, chilli, lemon oil</span></li>
+            <li><span>Salt-baked catch of the day</span><span>mojo verde</span></li>
+            <li><span>Slow goat, papas arrugadas</span><span>mojo picón</span></li>
+            <li><span>Bienmesabe</span><span>almond, honey, malvasía</span></li>
+          </ul>
+        </div>
+        <div class="menu">
+          <div class="menu-head"><h3>Coastal BBQ feast</h3><p class="p">€55 <small>/ person · min 4</small></p></div>
+          <ul>
+            <li><span>Grilled octopus &amp; chorizo</span><span>smoked paprika</span></li>
+            <li><span>Whole fish over coals</span><span>salsa verde</span></li>
+            <li><span>Charred vegetables &amp; salads</span><span>from the market</span></li>
+            <li><span>Grilled pineapple, rum caramel</span><span>vanilla cream</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Reviews</h2>
+        <div class="review">
+          <div class="review-head"><strong>Sarah M. — Puerto del Carmen</strong><span class="stars">★★★★★</span></div>
+          <p>Best meal of our whole trip. Marco explained every course and even wrote the recipes down for us afterwards.</p>
+        </div>
+        <div class="review">
+          <div class="review-head"><strong>James T. — London</strong><span class="stars">★★★★★</span></div>
+          <p>Flew him in for my wife's 40th in the Cotswolds. Worth every penny — organised the travel himself, zero hassle for us.</p>
+        </div>
+        <div class="review">
+          <div class="review-head"><strong>Inês F. — Lisbon</strong><span class="stars">★★★★☆</span></div>
+          <p>Wonderful food and lovely presence in the kitchen. Started slightly late, but the evening more than made up for it.</p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="book-card">
+      <div class="book-price"><strong>€85</strong><span>/ person</span></div>
+      <p class="book-note">Free to request · pay nothing until Marco confirms</p>
+      <label>Date</label>
+      <input type="date">
+      <label>Guests</label>
+      <select><option>2 guests</option><option>4 guests</option><option>6 guests</option><option>8+</option></select>
+      <label>Menu</label>
+      <select><option>Atlantic tasting menu — €85 pp</option><option>Coastal BBQ feast — €55 pp</option><option>Not sure yet</option></select>
+      <a href="prive-booking.html" class="btn btn-primary">Request booking</a>
+      <p class="book-fine">Travel costs shown before you confirm if Marco travels to you</p>
+      <div class="resp"><span class="dot"></span> Usually replies within 2 hours</div>
+    </aside>
+  </div>
+</div>
+
+</body>
+</html>

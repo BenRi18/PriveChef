@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Request booking — Privé Chef</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #fdfcf8; --sand-deep: #f4f0e6; --ocean: #1a6b8a; --ocean-deep: #124d64;
+    --ink: #16303b; --mist: #5c7681; --line: #e3ddd0; --gold: #d4b26a; --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: var(--sand-deep); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(253,252,248,.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--ocean); text-decoration: none; letter-spacing: -0.02em; }
+  .logo span { color: var(--ink); }
+  .nav-links a { text-decoration: none; color: var(--mist); font-size: 14px; font-weight: 500; }
+
+  .layout { max-width: 920px; margin: 0 auto; display: grid; grid-template-columns: 1fr 320px; gap: 32px; padding: 44px 24px 80px; align-items: start; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 30px; box-shadow: 0 12px 32px rgba(22,48,59,.06); }
+  h1 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 27px; letter-spacing: -0.01em; margin-bottom: 4px; line-height: 1.2; }
+  .sub { font-size: 14px; color: var(--mist); margin-bottom: 24px; }
+  h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--mist); margin: 24px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+  h2:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--mist); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+  input, select, textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 14px; color: var(--ink); background: var(--sand); margin-bottom: 16px; }
+  textarea { resize: vertical; min-height: 84px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .btn { display: block; width: 100%; text-align: center; text-decoration: none; font-weight: 600; font-size: 15px; padding: 14px; border-radius: 999px; border: none; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: var(--ocean); color: var(--white); }
+  .btn-primary:hover { background: var(--ocean-deep); }
+  .fine { font-size: 12.5px; color: var(--mist); text-align: center; margin-top: 14px; }
+  .fine a { color: var(--ocean); font-weight: 500; text-decoration: none; }
+
+  .summary { position: sticky; top: 84px; background: var(--white); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .summary-photo { height: 120px; background: linear-gradient(160deg,#e0a05c,#c07f38); position: relative; }
+  .summary-photo::after { content: 'photo'; color: rgba(255,255,255,.5); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .summary-body { padding: 18px 20px 20px; }
+  .summary-body h3 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; }
+  .summary-body .meta { font-size: 13px; color: var(--mist); margin-bottom: 14px; }
+  .line { display: flex; justify-content: space-between; font-size: 13.5px; padding: 7px 0; border-top: 1px solid var(--sand-deep); }
+  .line span:last-child { font-weight: 600; }
+  .line.total span:last-child { font-family: 'Fraunces', serif; font-size: 17px; }
+  .badge-row { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--sand-deep); }
+  .badge.gold { background: rgba(212,178,106,.2); color: #8a6a2a; }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 22px; }
+  .steps div { flex: 1; text-align: center; font-size: 12px; font-weight: 600; padding: 8px 4px; border-radius: 8px; background: var(--sand); color: var(--mist); }
+  .steps div.on { background: rgba(26,107,138,.09); color: var(--ocean); }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .summary { position: static; order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="prive-homepage.html">Privé <span>Chef</span></a>
+    <div class="nav-links"><a href="prive-profile.html">← Back to Marco's profile</a></div>
+  </div>
+</nav>
+
+<div class="layout">
+  <div class="card">
+    <div class="steps"><div class="on">1 · Your dinner</div><div>2 · Your account</div><div>3 · Sent</div></div>
+    <h1>Request a booking with Marco</h1>
+    <p class="sub">Nothing is charged now — Marco confirms availability and any travel costs first.</p>
+
+    <h2>When &amp; where</h2>
+    <div class="two-col">
+      <div><label>Date</label><input type="date"></div>
+      <div><label>Arrival time</label><select><option>7:00 pm</option><option>6:00 pm</option><option>8:00 pm</option></select></div>
+    </div>
+    <div class="two-col">
+      <div><label>Country</label><select><option>United Kingdom</option><option>Spain</option><option>Portugal</option></select></div>
+      <div><label>City / town</label><input type="text" placeholder="e.g. London"></div>
+    </div>
+    <label>Address of villa / home</label>
+    <input type="text" placeholder="Street, number, apartment">
+
+    <h2>The dinner</h2>
+    <div class="two-col">
+      <div><label>Guests</label><select><option>4 guests</option><option>2</option><option>6</option><option>8+</option></select></div>
+      <div><label>Menu</label><select><option>Atlantic tasting — €85 pp</option><option>Coastal BBQ — €55 pp</option><option>Not sure yet</option></select></div>
+    </div>
+    <label>Dietary needs &amp; allergies</label>
+    <input type="text" placeholder="e.g. one vegetarian, nut allergy">
+    <label>Anything else Marco should know?</label>
+    <textarea placeholder="Occasion, kitchen setup, kids at the table…"></textarea>
+
+    <a href="prive-account-flows.html" class="btn btn-primary">Continue to your account</a>
+    <p class="fine">Next step: create a free account (or sign in) so Marco can reply to you.</p>
+  </div>
+
+  <aside class="summary">
+    <div class="summary-photo"></div>
+    <div class="summary-body">
+      <h3>Marco C.</h3>
+      <p class="meta">Modern Canarian · Lisbon, Portugal · ★ 4.9</p>
+      <div class="line"><span>Atlantic tasting × 4</span><span>€340</span></div>
+      <div class="line"><span>Travel to London</span><span>quoted by chef</span></div>
+      <div class="line"><span>Service fee</span><span>€0 to request</span></div>
+      <div class="line total"><span>Due now</span><span>€0</span></div>
+      <div class="badge-row">
+        <span class="badge">✓ Verified</span>
+        <span class="badge gold">Travels internationally</span>
+        <span class="badge">Replies in ~2h</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+</body>
+</html>

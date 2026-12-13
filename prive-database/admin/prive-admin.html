@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privé Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #fdfcf8; --sand-deep: #f4f0e6; --white: #ffffff;
+    --ocean: #1a6b8a; --ocean-deep: #124d64; --ocean-tint: rgba(26,107,138,.09);
+    --ink: #16303b; --mist: #5c7681; --line: #e3ddd0;
+    --gold: #d4b26a; --gold-tint: rgba(212,178,106,.2); --gold-ink: #7d5f22;
+    --ok: #2e7450; --ok-tint: rgba(74,155,106,.14);
+    --warn: #8a5a12; --warn-tint: rgba(212,150,60,.16);
+    --bad: #a33a32; --bad-tint: rgba(163,58,50,.1);
+    --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 14px/1.55 var(--sans); color: var(--ink); background: var(--sand); -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+  a { color: var(--ocean); }
+  :focus-visible { outline: 2.5px solid var(--ocean); outline-offset: 2px; border-radius: 4px; }
+  h1 { font: 500 30px/1.15 var(--serif); letter-spacing: -.015em; }
+  h2 { font: 500 20px/1.2 var(--serif); }
+  h3 { font-size: 15px; font-weight: 600; }
+  .muted { color: var(--mist); } .small { font-size: 12.5px; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 13px/1 var(--sans);
+         padding: 9px 15px; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; white-space: nowrap; text-decoration: none; }
+  .btn:disabled { opacity: .5; cursor: progress; }
+  .btn-primary { background: var(--ocean); color: #fff; } .btn-primary:hover:not(:disabled) { background: var(--ocean-deep); }
+  .btn-quiet { background: var(--white); color: var(--ink); border-color: var(--line); } .btn-quiet:hover:not(:disabled) { background: var(--sand-deep); }
+  .btn-danger { background: transparent; color: var(--bad); border-color: rgba(163,58,50,.35); } .btn-danger:hover:not(:disabled) { background: var(--bad-tint); }
+  .btn-lg { padding: 13px 20px; font-size: 14px; width: 100%; }
+  .link { background: none; border: 0; color: var(--ocean); font: 500 13px var(--sans); cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+  label.lbl { display: block; font-size: 12px; font-weight: 600; color: var(--mist); margin-bottom: 5px; }
+  input, select, textarea { font: 14px var(--sans); color: var(--ink); background: var(--sand); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ocean); background: var(--white); box-shadow: 0 0 0 3px var(--ocean-tint); }
+  input[type=checkbox] { width: auto; accent-color: var(--ocean); }
+  textarea { resize: vertical; min-height: 64px; }
+  .field { margin-bottom: 14px; }
+  .check { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--sand-deep); color: var(--ink); white-space: nowrap; }
+  .b-ok { background: var(--ok-tint); color: var(--ok); } .b-warn { background: var(--warn-tint); color: var(--warn); }
+  .b-bad { background: var(--bad-tint); color: var(--bad); } .b-ocean { background: var(--ocean-tint); color: var(--ocean); }
+  .b-gold { background: var(--gold-tint); color: var(--gold-ink); }
+
+  /* ---------- sign in */
+  .connect { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; background: var(--sand-deep); }
+  .connect-card { width: 100%; max-width: 440px; background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 32px; box-shadow: 0 12px 32px rgba(22,48,59,.07); }
+  .logo { font: 600 22px var(--serif); color: var(--ocean); letter-spacing: -.02em; }
+  .logo span { color: var(--ink); }
+  .connect-card .logo { display: block; margin-bottom: 18px; }
+  details.conn { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+  details.conn summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+  details.conn[open] summary { margin-bottom: 12px; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--mist); font-size: 12px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .msg { border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+  .msg-bad { background: var(--bad-tint); color: var(--bad); }
+
+  /* ---------- shell */
+  .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh;
+           background: linear-gradient(to right, var(--white) 231px, var(--line) 231px, var(--line) 232px, var(--sand) 232px); }
+  .side { padding: 20px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+  .side .logo { padding: 0 10px; }
+  .who { padding: 2px 10px 18px; font-size: 12.5px; color: var(--mist); }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left;
+                background: none; border: 0; padding: 9px 12px; border-radius: 10px; font: 500 14px var(--sans); color: var(--mist); cursor: pointer; }
+  .nav button:hover { background: var(--sand); color: var(--ink); }
+  .nav button[aria-current="page"] { background: var(--ocean-tint); color: var(--ocean); font-weight: 600; }
+  .nav .count { font-size: 11px; background: var(--ocean); color: #fff; border-radius: 999px; padding: 1px 8px; font-weight: 600; }
+  .side-foot { margin-top: auto; padding: 0 10px; display: grid; gap: 8px; font-size: 12.5px; }
+  .demo-flag { background: var(--gold-tint); color: var(--gold-ink); border-radius: 10px; padding: 8px 10px; font-size: 12px; }
+  main { padding: 30px 36px 80px; min-width: 0; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  .head p { color: var(--mist); margin-top: 4px; max-width: 70ch; }
+
+  /* ---------- blocks */
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+  .card + .card { margin-top: 14px; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .stat { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; text-align: left; font: inherit; color: inherit; }
+  button.stat { cursor: pointer; } button.stat:hover { border-color: var(--ocean); }
+  .stat .v { font: 600 26px/1.15 var(--serif); }
+  .stat .k { font-size: 12.5px; color: var(--mist); }
+  .stat.attention { border-color: var(--gold); background: #fffdf6; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rows { display: grid; gap: 10px; }
+  .row { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+  .row .main { flex: 1 1 340px; min-width: 0; }
+  .row .title { font-weight: 600; }
+  .row .sub { font-size: 12.5px; color: var(--mist); }
+  .row .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .inline-form { flex-basis: 100%; border-top: 1px solid var(--sand-deep); padding-top: 12px; display: grid; gap: 10px; }
+  .empty { text-align: center; padding: 36px 20px; border: 1.5px dashed var(--line); border-radius: 16px; background: var(--white); color: var(--mist); }
+  .empty h3 { font: 500 18px var(--serif); color: var(--ink); margin-bottom: 4px; }
+  .note { background: var(--sand); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--mist); }
+  .note strong { color: var(--ink); }
+
+  .table-wrap { overflow-x: auto; background: var(--white); border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--mist); padding: 10px 14px; background: var(--sand); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--sand-deep); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: var(--sand); }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 6px 12px; font: 500 12.5px var(--sans); color: var(--mist); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .toolbar input[type=search] { width: 240px; }
+  .lines .line { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--sand-deep); font-size: 13.5px; }
+  .lines .line:first-child { border-top: 0; }
+  .lines .line.total { font-weight: 600; border-top: 1px solid var(--line); }
+  dl.kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; font-size: 13.5px; }
+  dl.kv dt { color: var(--mist); }
+  .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 14px; }
+
+  /* ---------- drawer, toast */
+  .scrim { position: fixed; inset: 0; background: rgba(22,48,59,.32); z-index: 40; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100%); background: var(--sand); z-index: 41; overflow-y: auto;
+            border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(22,48,59,.12); padding: 24px 26px 60px; }
+  .drawer .close { position: sticky; top: 0; float: right; }
+  .drawer section { margin-top: 18px; }
+  .drawer h2 { margin-bottom: 4px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px;
+           border-radius: 12px; font-size: 13.5px; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: 90vw; }
+  .toast.bad { background: var(--bad); }
+  .loading { color: var(--mist); padding: 30px 0; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; background: var(--sand); }
+    .side { position: static; height: auto; background: var(--white); border-bottom: 1px solid var(--line); padding: 12px; }
+    .who { padding-bottom: 8px; }
+    .nav { flex-direction: row; overflow-x: auto; }
+    .nav button { white-space: nowrap; width: auto; }
+    .side-foot { flex-direction: row; display: flex; margin-top: 10px; flex-wrap: wrap; }
+    main { padding: 22px 16px 60px; }
+    .grid2 { grid-template-columns: 1fr; }
+    dl.kv { grid-template-columns: 1fr; gap: 0 0; } dl.kv dd { margin-bottom: 8px; }
+    .toolbar input[type=search] { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ sign in -->
+<div class="connect" id="connect">
+  <div class="connect-card">
+    <span class="logo">Privé <span>Admin</span></span>
+    <h1 style="font-size:26px;margin-bottom:6px">Sign in</h1>
+    <p class="muted" style="margin-bottom:20px">Use your admin account. Only accounts marked as admin in the database can get in.</p>
+    <div class="msg msg-bad" id="connect-error" role="alert" hidden></div>
+    <form id="connect-form" novalidate>
+      <details class="conn" id="conn-details">
+        <summary>Supabase project</summary>
+        <div class="field">
+          <label class="lbl" for="sb-url">Project URL</label>
+          <input id="sb-url" placeholder="https://abcd1234.supabase.co" autocomplete="off">
+        </div>
+        <div class="field" style="margin-bottom:4px">
+          <label class="lbl" for="sb-key">Anon public key</label>
+          <input id="sb-key" placeholder="eyJhbGciOi…" autocomplete="off">
+          <p class="small muted" style="margin-top:6px">Supabase → Project settings → API. The public key only; never the service role key.</p>
+        </div>
+      </details>
+      <div class="field">
+        <label class="lbl" for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label class="lbl" for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit" id="signin-btn">Sign in</button>
+    </form>
+    <div class="divider">or</div>
+    <button class="btn btn-quiet btn-lg" type="button" id="demo-btn">Explore with sample data</button>
+    <p class="small muted" style="margin-top:10px;text-align:center">Sample data lives in this browser tab only. Nothing is saved.</p>
+  </div>
+</div>
+
+<!-- ============================================================ app -->
+<div class="shell" id="app" hidden>
+  <aside class="side">
+    <span class="logo" style="margin-bottom:2px">Privé <span>Admin</span></span>
+    <div class="who" id="who"></div>
+    <nav class="nav" id="nav" aria-label="Admin"></nav>
+    <div class="side-foot">
+      <div class="demo-flag" id="demo-flag" hidden><strong>Sample data.</strong> Changes reset when you reload.</div>
+      <button class="link" id="refresh-btn" type="button">Refresh</button>
+      <button class="link" id="signout-btn" type="button">Sign out</button>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden></aside>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+/* ==========================================================================
+   Privé Admin
+   Talks to the Privé database with the signed-in admin's session. Every
+   change goes through a database function that checks is_admin(), so this
+   page can't do anything an admin couldn't do in SQL — and nothing at all
+   for anyone else. Money is moved by the payment worker, not from here.
+   ========================================================================== */
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (cents, cur = "EUR") => cents == null ? "—" : new Intl.NumberFormat("en-GB", { style: "currency", currency: cur || "EUR", minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+const moneyMap = (obj) => { const e = Object.entries(obj || {}); return e.length ? e.map(([c, v]) => money(Number(v), c)).join(" · ") : "—"; };
+const asDate = (s) => s ? new Date(s.length === 10 ? s + "T12:00:00Z" : s) : null;
+const fmtDate = (s) => s ? asDate(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
+const fmtDateTime = (s) => s ? asDate(s).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+const pct = (bps) => (bps / 100).toLocaleString("en-GB", { maximumFractionDigits: 2 }) + "%";
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const addDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const addHours = (n) => new Date(Date.now() + n * 36e5).toISOString();
+const toCents = (v) => { const n = Number(String(v).replace(/[^0-9.]/g, "")); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
+const uid = () => crypto.randomUUID();
+const sum = (arr, f) => arr.reduce((t, x) => t + (f ? f(x) : x), 0);
+
+const STATUS = {
+  requested: ["b-warn", "Requested"], accepted: ["b-gold", "Awaiting payment"], confirmed: ["b-ok", "Confirmed"],
+  completed: ["b-ocean", "Completed"], declined: ["", "Declined"], cancelled: ["", "Cancelled"], expired: ["", "Expired"],
+  pending: ["b-warn", "Pending"], approved: ["b-ok", "Approved"], rejected: ["b-bad", "Rejected"], suspended: ["b-bad", "Suspended"],
+  queued: ["b-warn", "Queued"], processing: ["b-gold", "Processing"], done: ["b-ok", "Done"], failed: ["b-bad", "Failed"],
+  succeeded: ["b-ok", "Succeeded"], open: ["b-warn", "Open"], resolved: ["b-ok", "Resolved"], requested_travel: ["b-warn", "Travel requested"],
+};
+const badge = (s) => { const [c, l] = STATUS[s] || ["", s]; return `<span class="badge ${c}">${esc(l)}</span>`; };
+const REASON = { no_show: "No-show", quality: "Quality", safety: "Safety", other: "Other" };
+const TRAVEL = { local: "Local only", national: "Travels nationwide", international: "Travels internationally" };
+
+/* ==========================================================================
+   Live data — Supabase. Column lists are explicit: some columns (arrival
+   code, address, provider ids) are hidden by the database and select * fails.
+   ========================================================================== */
+const PROFILE_COLS = "id,role,status,first_name,last_name,full_name,email,phone,country_code,city,created_at";
+const FREELANCER_COLS = "profile_id,vertical_id,headline,bio,base_country,base_city,travel_scope,languages,years_experience,whatsapp,onboarding_step,jobs_completed,payouts_enabled";
+const BOOKING_COLS = "id,reference,vertical_id,customer_id,freelancer_id,service_id,event_date,start_time,quantity,country_code,city,requirements,notes,status,freelancer_name,customer_name,service_title,unit_price_cents,price_unit,currency,needs_travel,travel_cost_cents,created_at,responded_at,cancelled_at,cancel_reason,completed_at,respond_by,accepted_at,pay_by,confirmed_at,subtotal_cents,commission_bps,customer_fee_bps,customer_fee_cents,commission_cents,total_cents,freelancer_cents,card_saved_at,charge_on,charge_retry_by,release_after,released_at,arrival_attempts,arrived_at,customer_confirmed_at,travel_release,travel_proof_path,cancelled_by_role";
+const DOC_COLS = "id,freelancer_id,document_type_id,file_path,expires_on,status,rejection_reason,uploaded_at";
+
+function liveApi(sb) {
+  const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  const rpc = async (fn, args) => ok(await sb.rpc(fn, args));
+  const byId = (rows, key = "id") => Object.fromEntries((rows || []).map((r) => [r[key], r]));
+  const names = async (ids) => {
+    const u = [...new Set(ids.filter(Boolean))];
+    if (!u.length) return {};
+    return byId(ok(await sb.from("profiles").select("id,full_name,email").in("id", u)));
+  };
+  const moneyFor = async (ids) => {
+    if (!ids.length) return { payments: [], refunds: [], payouts: [] };
+    const [p, r, o] = await Promise.all([
+      sb.from("payments").select("*").in("booking_id", ids),
+      sb.from("refunds").select("*").in("booking_id", ids),
+      sb.from("payouts").select("*").in("booking_id", ids),
+    ]);
+    return { payments: ok(p), refunds: ok(r), payouts: ok(o) };
+  };
+  return {
+    mode: "live",
+    async me() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return null;
+      const p = ok(await sb.from("profiles").select(PROFILE_COLS).eq("id", user.id).maybeSingle());
+      return p;
+    },
+    overview: () => rpc("admin_overview"),
+    async sites() {
+      const [v, f, d] = await Promise.all([
+        sb.from("verticals").select("*").order("sort_order"),
+        sb.from("fee_rates").select("*").order("valid_from", { ascending: false }),
+        sb.from("document_types").select("*").order("sort_order"),
+      ]);
+      return { verticals: ok(v), fees: ok(f), docTypes: ok(d) };
+    },
+    async pendingFreelancers() {
+      const profiles = ok(await sb.from("profiles").select(PROFILE_COLS).eq("role", "freelancer").eq("status", "pending").order("created_at"));
+      const ids = profiles.map((p) => p.id);
+      if (!ids.length) return [];
+      const [f, d] = await Promise.all([
+        sb.from("freelancers").select(FREELANCER_COLS).in("profile_id", ids),
+        sb.from("verification_documents").select("freelancer_id,status").in("freelancer_id", ids).neq("status", "archived"),
+      ]);
+      const fl = byId(ok(f), "profile_id"); const docs = ok(d);
+      return profiles.map((p) => ({ ...p, freelancer: fl[p.id] || null, docs: docs.filter((x) => x.freelancer_id === p.id) }));
+    },
+    async documents(status) {
+      let q = sb.from("verification_documents").select(DOC_COLS);
+      q = status === "expiring"
+        ? q.eq("status", "approved").gte("expires_on", todayISO()).lte("expires_on", addDays(30)).order("expires_on")
+        : q.eq("status", status).order("uploaded_at");
+      const rows = ok(await q);
+      const n = await names(rows.map((r) => r.freelancer_id));
+      return rows.map((r) => ({ ...r, freelancer_name: n[r.freelancer_id]?.full_name || "Freelancer" }));
+    },
+    async disputes() {
+      const ds = ok(await sb.from("disputes").select("*").eq("status", "open").order("created_at"));
+      const ids = ds.map((d) => d.booking_id);
+      if (!ids.length) return [];
+      const bookings = byId(ok(await sb.from("bookings").select(BOOKING_COLS).in("id", ids)));
+      const m = await moneyFor(ids);
+      return ds.map((d) => ({ ...d, booking: bookings[d.booking_id], money: filterMoney(m, d.booking_id) }));
+    },
+    async travelRequests() {
+      return ok(await sb.from("bookings").select(BOOKING_COLS).eq("travel_release", "requested").order("event_date"));
+    },
+    async bookings() {
+      return ok(await sb.from("bookings").select(BOOKING_COLS).order("created_at", { ascending: false }).limit(500));
+    },
+    async booking(id) {
+      const b = ok(await sb.from("bookings").select(BOOKING_COLS).eq("id", id).single());
+      const [m, d, address, n] = await Promise.all([
+        moneyFor([id]),
+        sb.from("disputes").select("*").eq("booking_id", id).order("created_at"),
+        sb.rpc("booking_address", { p_booking: id }),
+        names([b.customer_id, b.freelancer_id]),
+      ]);
+      return { booking: b, ...m, disputes: ok(d), address: ok(address), people: n };
+    },
+    async money() {
+      const [r, p] = await Promise.all([
+        sb.from("refunds").select("*").order("created_at", { ascending: false }).limit(300),
+        sb.from("payouts").select("*").order("created_at", { ascending: false }).limit(300),
+      ]);
+      const refunds = ok(r), payouts = ok(p);
+      const ids = [...new Set([...refunds, ...payouts].map((x) => x.booking_id))];
+      const bookings = ids.length ? byId(ok(await sb.from("bookings").select("id,reference,customer_name,freelancer_name").in("id", ids))) : {};
+      return { refunds, payouts, bookings };
+    },
+    async people(role) {
+      const profiles = ok(await sb.from("profiles").select(PROFILE_COLS).eq("role", role).order("created_at", { ascending: false }).limit(1000));
+      if (role !== "freelancer") return profiles;
+      const [f, s] = await Promise.all([
+        sb.from("freelancers").select(FREELANCER_COLS),
+        sb.from("strikes").select("freelancer_id,created_at"),
+      ]);
+      const fl = byId(ok(f), "profile_id"); const strikes = ok(s);
+      return profiles.map((p) => ({ ...p, freelancer: fl[p.id], strikes: strikes.filter((x) => x.freelancer_id === p.id).length }));
+    },
+    fileUrl: async (path) => ok(await sb.storage.from("verification").createSignedUrl(path, 600)).signedUrl,
+    // actions
+    setAccountStatus: (id, status) => rpc("admin_set_account_status", { p_profile: id, p_status: status }),
+    reviewDocument: (id, approve, reason) => rpc("admin_review_document", { p_document: id, p_approve: approve, p_reason: reason || null }),
+    resolveDispute: (id, outcome, refund, note, strike) => rpc("admin_resolve_dispute", { p_dispute: id, p_outcome: outcome, p_refund_cents: refund || null, p_note: note || null, p_strike: !!strike }),
+    reviewTravel: (bookingId, approve) => rpc("admin_review_travel", { p_booking: bookingId, p_approve: approve }),
+    cancelBooking: (id, reason) => rpc("cancel_booking", { p_booking: id, p_reason: reason }),
+    setFeeRates: (vid, c, f) => rpc("admin_set_fee_rates", { p_vertical: vid, p_commission_bps: c, p_customer_fee_bps: f }),
+    updateSite: (vid, settings) => rpc("admin_update_site", { p_vertical: vid, p_settings: settings }),
+    signOut: () => sb.auth.signOut(),
+  };
+}
+const filterMoney = (m, id) => ({
+  payments: m.payments.filter((x) => x.booking_id === id),
+  refunds: m.refunds.filter((x) => x.booking_id === id),
+  payouts: m.payouts.filter((x) => x.booking_id === id),
+});
+
+/* ==========================================================================
+   Sample data — same shapes and the same rules as the database functions,
+   kept in memory so the page can be explored before the database is live.
+   ========================================================================== */
+function demoApi() {
+  const V = { chefs: uid(), stage: uid(), lens: uid() };
+  const D = {
+    verticals: [
+      { id: V.chefs, slug: "chefs", site_name: "Privé Chef", domain: "privechef.com", noun: "chef", noun_plural: "chefs", tagline: "A private chef, wherever you're staying", active: true, sort_order: 1 },
+      { id: V.stage, slug: "entertainers", site_name: "Privé Stage", domain: null, noun: "entertainer", noun_plural: "entertainers", tagline: "Live entertainment for parties, weddings and villas", active: true, sort_order: 2 },
+      { id: V.lens, slug: "photographers", site_name: "Privé Lens", domain: null, noun: "photographer", noun_plural: "photographers", tagline: "Holiday, wedding and family photographers", active: false, sort_order: 3 },
+    ].map((v) => ({ respond_hours: 72, pay_hours: 48, charge_window_days: 30, release_hours: 48, full_refund_days: 7, partial_refund_pct: 50, no_refund_hours: 48, strikes_to_suspend: 2, ...v })),
+    fees: [], docTypes: [], profiles: [], freelancers: [], docs: [], bookings: [], payments: [], refunds: [], payouts: [], disputes: [], strikes: [],
+  };
+  D.fees = [
+    { id: uid(), vertical_id: V.chefs, commission_bps: 1200, customer_fee_bps: 500, valid_from: addDays(-40), valid_to: null },
+    { id: uid(), vertical_id: V.chefs, commission_bps: 1500, customer_fee_bps: 0, valid_from: addDays(-120), valid_to: addDays(-40) },
+    { id: uid(), vertical_id: V.stage, commission_bps: 1200, customer_fee_bps: 500, valid_from: addDays(-40), valid_to: null },
+    { id: uid(), vertical_id: V.lens, commission_bps: 1200, customer_fee_bps: 500, valid_from: addDays(-40), valid_to: null },
+  ];
+  const DT = { id: uid(), hyg: uid(), ins: uid(), pat: uid() };
+  D.docTypes = [
+    { id: DT.id, vertical_id: null, name: "Photo ID", required: true, has_expiry: true },
+    { id: DT.hyg, vertical_id: V.chefs, name: "Food hygiene certificate", required: true, has_expiry: true },
+    { id: DT.ins, vertical_id: V.stage, name: "Public liability insurance", required: true, has_expiry: true },
+    { id: DT.pat, vertical_id: V.stage, name: "Equipment safety (PAT) certificate", required: false, has_expiry: true },
+  ];
+  const person = (first, last, role, status, cc, city, extra = {}) => {
+    const p = { id: uid(), role, status, first_name: first, last_name: last, full_name: `${first} ${last}`, email: `${first.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase()}@example.com`, phone: null, country_code: cc, city, created_at: addDays(-(extra.daysAgo ?? 30)) };
+    D.profiles.push(p); return p;
+  };
+  const free = (p, vertical, headline, scope, extra = {}) => {
+    D.freelancers.push({ profile_id: p.id, vertical_id: vertical, headline, bio: extra.bio || "", base_country: p.country_code, base_city: p.city, travel_scope: scope, languages: extra.languages || ["English"], years_experience: extra.years ?? null, whatsapp: "+34 600 000 000", onboarding_step: extra.step ?? 5, jobs_completed: extra.jobs ?? 0, payouts_enabled: extra.payouts ?? true });
+  };
+  const marco = person("Marco", "Costa", "freelancer", "approved", "PT", "Lisbon", { daysAgo: 90 }); free(marco, V.chefs, "Modern Canarian tasting menus", "international", { jobs: 14, years: 15 });
+  const eleanor = person("Eleanor", "Walsh", "freelancer", "approved", "GB", "London", { daysAgo: 80 }); free(eleanor, V.chefs, "Modern British dinner parties", "national", { jobs: 9 });
+  const lucia = person("Lucía", "Perdomo", "freelancer", "suspended", "ES", "Lanzarote", { daysAgo: 70 }); free(lucia, V.chefs, "Seafood and paella nights", "international", { jobs: 3 });
+  const tomas = person("Tomás", "Reyes", "freelancer", "pending", "ES", "Lanzarote", { daysAgo: 3 }); free(tomas, V.chefs, "Volcanic grill and island produce", "national", { step: 5, payouts: false, bio: "Twelve years cooking over volcanic stone in Lanzarote, now bringing it to villas across Spain." });
+  const nadia = person("Nadia", "Ferrer", "freelancer", "pending", "ES", "Barcelona", { daysAgo: 1 }); free(nadia, V.chefs, "Catalan tapas and seafood rice", "international", { step: 4, payouts: false, bio: "Ten years running kitchens in the Born." });
+  const jonas = person("Jonas", "Berg", "freelancer", "pending", "SE", "Stockholm", { daysAgo: 2 }); free(jonas, V.stage, "DJ for weddings and villa parties", "international", { step: 5, payouts: true, bio: "Open-format DJ, own sound and lighting." });
+  const sarah = person("Sarah", "Mitchell", "customer", "approved", "GB", "London", { daysAgo: 60 });
+  const james = person("James", "Taylor", "customer", "approved", "GB", "Manchester", { daysAgo: 45 });
+  const ines = person("Inês", "Ferreira", "customer", "approved", "PT", "Porto", { daysAgo: 20 });
+  const tom = person("Tom", "Baker", "customer", "approved", "IE", "Dublin", { daysAgo: 8 });
+  person("Site", "Admin", "admin", "approved", "GB", "London", { daysAgo: 100 });
+
+  const doc = (f, type, status, extra = {}) => D.docs.push({ id: uid(), freelancer_id: f.id, document_type_id: type, file_path: `${f.id}/${type}.pdf`, expires_on: extra.expires ?? addDays(365), status, rejection_reason: null, uploaded_at: addHours(-(extra.hoursAgo ?? 20)) });
+  doc(tomas, DT.id, "pending", { hoursAgo: 60 }); doc(tomas, DT.hyg, "pending", { hoursAgo: 59 });
+  doc(nadia, DT.id, "pending", { hoursAgo: 10 });
+  doc(jonas, DT.id, "approved"); doc(jonas, DT.ins, "pending", { hoursAgo: 30 });
+  doc(marco, DT.id, "approved", { expires: addDays(21) }); doc(marco, DT.hyg, "approved");
+  doc(eleanor, DT.id, "approved"); doc(eleanor, DT.hyg, "approved", { expires: addDays(12) });
+  D.strikes.push({ id: uid(), freelancer_id: lucia.id, reason: "No-show", created_at: addDays(-9) }, { id: uid(), freelancer_id: lucia.id, reason: "Cancelled a confirmed booking", created_at: addDays(-2) });
+
+  let ref = 1001;
+  const book = (c, f, o) => {
+    const fl = D.freelancers.find((x) => x.profile_id === f.id);
+    const sub = o.unit * (o.perUnit === false ? 1 : o.qty), trav = o.travel || 0;
+    const fee = Math.round(sub * 0.05), com = Math.round(sub * 0.12);
+    const priced = !["requested"].includes(o.status);
+    const b = {
+      id: uid(), reference: "BK-" + ref++, vertical_id: fl.vertical_id, customer_id: c.id, freelancer_id: f.id, event_date: addDays(o.inDays), start_time: "19:00:00",
+      quantity: o.qty, country_code: o.cc, city: o.city, requirements: o.req || null, notes: o.notes || null, status: o.status,
+      freelancer_name: `${f.first_name} ${f.last_name[0]}.`, customer_name: `${c.first_name} ${c.last_name[0]}.`, service_title: o.service,
+      unit_price_cents: o.unit, price_unit: o.perUnit === false ? "per event" : "per person", currency: o.cur || "EUR", needs_travel: trav > 0 || o.needsTravel || false,
+      travel_cost_cents: priced ? trav : 0, created_at: addDays(-(o.createdAgo ?? 5)), respond_by: addHours(60), pay_by: o.status === "accepted" ? addHours(30) : null,
+      subtotal_cents: priced ? sub : 0, commission_bps: 1200, customer_fee_bps: 500, customer_fee_cents: priced ? fee : 0, commission_cents: priced ? com : 0,
+      total_cents: priced ? sub + trav + fee : 0, freelancer_cents: priced ? sub - com + trav : 0,
+      confirmed_at: ["confirmed", "completed"].includes(o.status) ? addDays(-(o.createdAgo ?? 5) + 1) : null,
+      card_saved_at: o.cardSaved ? addDays(-2) : null, charge_on: o.cardSaved ? addDays(o.inDays - 30) : null, charge_retry_by: null,
+      release_after: o.status === "confirmed" ? new Date(asDate(addDays(o.inDays)).getTime() + 48 * 36e5).toISOString() : null,
+      released_at: o.status === "completed" ? addDays(o.inDays + 2) : null, completed_at: o.status === "completed" ? addDays(o.inDays + 2) : null,
+      arrival_attempts: 0, arrived_at: o.arrived ? addDays(o.inDays) : null, customer_confirmed_at: null,
+      travel_release: o.travelRelease || "none", travel_proof_path: o.travelRelease ? `${f.id}/flights.pdf` : null,
+      cancelled_at: o.status === "cancelled" ? addDays(-1) : null, cancel_reason: o.cancelReason || null, cancelled_by_role: o.cancelledBy || null,
+      address: o.address || "Villa Las Brisas, Calle del Mar 12",
+    };
+    D.bookings.push(b);
+    if (o.paid) D.payments.push({ id: uid(), booking_id: b.id, provider: "stripe", provider_payment_id: "pi_" + ref, amount_cents: b.total_cents, currency: b.currency, status: "succeeded", created_at: b.confirmed_at, succeeded_at: b.confirmed_at });
+    return b;
+  };
+  const b1 = book(sarah, marco, { status: "confirmed", inDays: 12, qty: 4, unit: 8500, service: "Atlantic tasting menu", cc: "GB", city: "London", travel: 25000, paid: true, travelRelease: "requested", req: "One vegetarian", notes: "Anniversary dinner" });
+  const b2 = book(james, marco, { status: "confirmed", inDays: -1, qty: 6, unit: 8500, service: "Atlantic tasting menu", cc: "PT", city: "Lisbon", paid: true, arrived: true, createdAgo: 20 });
+  const b3 = book(ines, eleanor, { status: "confirmed", inDays: -3, qty: 4, unit: 8000, service: "Seasonal dinner party", cc: "GB", city: "London", paid: true, cur: "GBP", createdAgo: 25 });
+  const b4 = book(tom, lucia, { status: "cancelled", inDays: -2, qty: 2, unit: 4500, service: "Paella night", cc: "ES", city: "Lanzarote", paid: true, cancelReason: "Freelancer did not arrive", cancelledBy: "freelancer", createdAgo: 12 });
+  book(sarah, eleanor, { status: "completed", inDays: -10, qty: 4, unit: 8000, service: "Seasonal dinner party", cc: "GB", city: "London", paid: true, cur: "GBP", arrived: true, createdAgo: 30 });
+  const b6 = book(james, marco, { status: "completed", inDays: -15, qty: 2, unit: 8500, service: "Atlantic tasting menu", cc: "PT", city: "Lisbon", paid: true, arrived: true, createdAgo: 40 });
+  book(tom, marco, { status: "requested", inDays: 30, qty: 8, unit: 5500, service: "Coastal BBQ feast", cc: "IE", city: "Dublin", needsTravel: true, createdAgo: 0 });
+  book(ines, marco, { status: "accepted", inDays: 18, qty: 2, unit: 8500, service: "Atlantic tasting menu", cc: "PT", city: "Porto", travel: 6000, createdAgo: 1 });
+  book(sarah, eleanor, { status: "confirmed", inDays: 140, qty: 10, unit: 8000, service: "Seasonal dinner party", cc: "GB", city: "Oxford", cur: "GBP", cardSaved: true, createdAgo: 2 });
+  D.bookings.filter((b) => b.status === "completed").forEach((b) => D.payouts.push({ id: uid(), booking_id: b.id, freelancer_id: b.freelancer_id, kind: "job", amount_cents: b.freelancer_cents, currency: b.currency, status: b === b6 ? "done" : "queued", created_at: b.completed_at, processed_at: b === b6 ? b.completed_at : null }));
+  D.refunds.push({ id: uid(), booking_id: b4.id, amount_cents: b4.total_cents, currency: "EUR", reason: "no_show", status: "queued", created_at: addDays(-2) });
+  D.disputes.push({ id: uid(), booking_id: b2.id, raised_by: james.id, reason: "quality", details: "Two of the courses on the menu weren't served, and the chef left early.", status: "open", outcome: null, created_at: addHours(-14) });
+  D.disputes.push({ id: uid(), booking_id: b3.id, raised_by: null, reason: "other", details: "No arrival code was entered and the customer did not report anything.", status: "open", outcome: null, created_at: addHours(-20) });
+  D.disputes.push({ id: uid(), booking_id: b4.id, raised_by: tom.id, reason: "no_show", details: "Nobody came.", status: "resolved", outcome: "full_refund", refund_cents: b4.total_cents, created_at: addDays(-2), resolved_at: addDays(-2) });
+
+  // ---- rules mirrored from the database functions
+  const B = (id) => D.bookings.find((b) => b.id === id);
+  const collected = (id) => sum(D.payments.filter((p) => p.booking_id === id && p.status === "succeeded"), (p) => p.amount_cents);
+  const refunded = (id) => sum(D.refunds.filter((r) => r.booking_id === id && ["queued", "processing", "done"].includes(r.status)), (r) => r.amount_cents);
+  const travelPaid = (id) => sum(D.payouts.filter((p) => p.booking_id === id && p.kind === "travel" && p.status !== "cancelled"), (p) => p.amount_cents);
+  const queueRefund = (id, amt, reason) => { const b = B(id); const a = Math.min(amt, collected(id) - refunded(id)); if (a > 0) D.refunds.push({ id: uid(), booking_id: id, amount_cents: a, currency: b.currency, reason, status: "queued", created_at: new Date().toISOString() }); return Math.max(a, 0); };
+  const queuePayout = (id, kind, amt) => { const b = B(id); if (amt > 0) D.payouts.push({ id: uid(), booking_id: id, freelancer_id: b.freelancer_id, kind, amount_cents: amt, currency: b.currency, status: "queued", created_at: new Date().toISOString() }); };
+  const cancelQueued = (id) => D.payouts.forEach((p) => { if (p.booking_id === id && p.status === "queued") p.status = "cancelled"; });
+  const addStrike = (fid, bid, reason) => {
+    D.strikes.push({ id: uid(), freelancer_id: fid, booking_id: bid, reason, created_at: new Date().toISOString() });
+    const f = D.freelancers.find((x) => x.profile_id === fid); const v = D.verticals.find((x) => x.id === f.vertical_id);
+    const n = D.strikes.filter((s) => s.freelancer_id === fid && Date.now() - asDate(s.created_at) < 365 * 864e5).length;
+    const p = D.profiles.find((x) => x.id === fid); if (n >= v.strikes_to_suspend && p.status === "approved") p.status = "suspended";
+  };
+  const P = (id) => D.profiles.find((p) => p.id === id);
+  const fail = (m) => { throw new Error(m); };
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const stripPrivate = ({ address, ...b }) => b;
+
+  return {
+    mode: "demo",
+    me: async () => D.profiles.find((p) => p.role === "admin"),
+    async overview() {
+      const held = {}, earned = {};
+      D.bookings.filter((b) => b.status === "confirmed").forEach((b) => {
+        const amt = collected(b.id) - refunded(b.id) - sum(D.payouts.filter((p) => p.booking_id === b.id && p.status !== "cancelled"), (p) => p.amount_cents);
+        if (amt > 0) held[b.currency] = (held[b.currency] || 0) + amt;
+      });
+      D.bookings.filter((b) => b.status === "completed" && Date.now() - asDate(b.completed_at) < 30 * 864e5)
+        .forEach((b) => { earned[b.currency] = (earned[b.currency] || 0) + b.customer_fee_cents + b.commission_cents; });
+      const exp = D.docs.filter((d) => d.status === "approved" && d.expires_on && d.expires_on >= todayISO() && d.expires_on <= addDays(30)).length;
+      return {
+        pending_freelancers: D.profiles.filter((p) => p.role === "freelancer" && p.status === "pending").length,
+        pending_documents: D.docs.filter((d) => d.status === "pending").length,
+        open_disputes: D.disputes.filter((d) => d.status === "open").length,
+        travel_requests: D.bookings.filter((b) => b.travel_release === "requested").length,
+        requests_waiting: D.bookings.filter((b) => b.status === "requested").length,
+        awaiting_payment: D.bookings.filter((b) => b.status === "accepted").length,
+        confirmed: D.bookings.filter((b) => b.status === "confirmed").length,
+        refunds_queued: D.refunds.filter((r) => ["queued", "processing"].includes(r.status)).length,
+        refunds_failed: D.refunds.filter((r) => r.status === "failed").length,
+        payouts_queued: D.payouts.filter((p) => ["queued", "processing"].includes(p.status)).length,
+        payouts_failed: D.payouts.filter((p) => p.status === "failed").length,
+        expiring_documents: exp, held, earned_30d: earned,
+      };
+    },
+    sites: async () => clone({ verticals: D.verticals, fees: [...D.fees].sort((a, b) => asDate(b.valid_from) - asDate(a.valid_from)), docTypes: D.docTypes }),
+    async pendingFreelancers() {
+      return clone(D.profiles.filter((p) => p.role === "freelancer" && p.status === "pending").map((p) => ({
+        ...p, freelancer: D.freelancers.find((f) => f.profile_id === p.id), docs: D.docs.filter((d) => d.freelancer_id === p.id && d.status !== "archived"),
+      })));
+    },
+    async documents(status) {
+      const rows = status === "expiring"
+        ? D.docs.filter((d) => d.status === "approved" && d.expires_on >= todayISO() && d.expires_on <= addDays(30)).sort((a, b) => a.expires_on.localeCompare(b.expires_on))
+        : D.docs.filter((d) => d.status === status);
+      return clone(rows.map((d) => ({ ...d, freelancer_name: P(d.freelancer_id).full_name })));
+    },
+    async disputes() {
+      return clone(D.disputes.filter((d) => d.status === "open").map((d) => ({ ...d, booking: stripPrivate(B(d.booking_id)), money: {
+        payments: D.payments.filter((x) => x.booking_id === d.booking_id), refunds: D.refunds.filter((x) => x.booking_id === d.booking_id), payouts: D.payouts.filter((x) => x.booking_id === d.booking_id) } })));
+    },
+    travelRequests: async () => clone(D.bookings.filter((b) => b.travel_release === "requested").map(stripPrivate)),
+    bookings: async () => clone([...D.bookings].sort((a, b) => asDate(b.created_at) - asDate(a.created_at)).map(stripPrivate)),
+    async booking(id) {
+      const b = B(id);
+      return clone({ booking: stripPrivate(b), payments: D.payments.filter((x) => x.booking_id === id), refunds: D.refunds.filter((x) => x.booking_id === id),
+        payouts: D.payouts.filter((x) => x.booking_id === id), disputes: D.disputes.filter((x) => x.booking_id === id), address: b.address,
+        people: { [b.customer_id]: P(b.customer_id), [b.freelancer_id]: P(b.freelancer_id) } });
+    },
+    async money() {
+      return clone({ refunds: [...D.refunds].reverse(), payouts: [...D.payouts].reverse(), bookings: Object.fromEntries(D.bookings.map((b) => [b.id, b])) });
+    },
+    async people(role) {
+      return clone(D.profiles.filter((p) => p.role === role).map((p) => ({ ...p, freelancer: D.freelancers.find((f) => f.profile_id === p.id),
+        strikes: D.strikes.filter((s) => s.freelancer_id === p.id).length })));
+    },
+    fileUrl: async () => URL.createObjectURL(new Blob(["Sample document.\n\nIn the live admin this opens the uploaded file through a link that expires after 10 minutes."], { type: "text/plain" })),
+    async setAccountStatus(id, status) { const p = P(id); if (!p || p.role === "admin") fail("Account not found"); p.status = status; },
+    async reviewDocument(id, approve, reason) {
+      const d = D.docs.find((x) => x.id === id); if (!d || d.status !== "pending") fail("Document is not awaiting review");
+      if (!approve && !String(reason || "").trim()) fail("Give a reason so the freelancer knows what to fix");
+      d.status = approve ? "approved" : "rejected"; d.rejection_reason = approve ? null : reason;
+    },
+    async resolveDispute(id, outcome, refund, note, strike) {
+      const d = D.disputes.find((x) => x.id === id); if (!d || d.status !== "open") fail("Dispute is not open");
+      const b = B(d.booking_id); const refundable = collected(b.id) - refunded(b.id); let r = 0;
+      if (outcome === "full_refund") { cancelQueued(b.id); r = queueRefund(b.id, refundable, "dispute"); b.status = "cancelled"; b.cancel_reason = "Resolved with a full refund"; b.cancelled_by_role = "admin"; b.cancelled_at = new Date().toISOString(); }
+      else {
+        if (outcome === "partial_refund") { if (!(refund > 0)) fail("Enter the amount to refund"); r = queueRefund(b.id, Math.min(refund, refundable), "dispute"); }
+        b.status = "completed"; b.completed_at = b.released_at = new Date().toISOString();
+        queuePayout(b.id, "job", b.freelancer_cents - travelPaid(b.id) - r);
+      }
+      Object.assign(d, { status: "resolved", outcome, refund_cents: r, resolution_note: note || null, resolved_at: new Date().toISOString() });
+      if (strike) addStrike(b.freelancer_id, b.id, "Dispute: " + d.reason);
+    },
+    async reviewTravel(id, approve) {
+      const b = B(id); if (b.travel_release !== "requested") fail("No travel proof is waiting for review");
+      b.travel_release = approve ? "approved" : "rejected"; if (approve) queuePayout(b.id, "travel", b.travel_cost_cents);
+    },
+    async cancelBooking(id, reason) {
+      const b = B(id); if (!["requested", "accepted", "confirmed"].includes(b.status)) fail("This booking can no longer be cancelled");
+      const was = b.status; Object.assign(b, { status: "cancelled", cancelled_at: new Date().toISOString(), cancelled_by_role: "admin", cancel_reason: reason });
+      if (was !== "confirmed") return 0; cancelQueued(b.id); return queueRefund(b.id, collected(b.id) - refunded(b.id), "admin_cancelled");
+    },
+    async setFeeRates(vid, c, f) {
+      const cur = D.fees.find((x) => x.vertical_id === vid && !x.valid_to);
+      if (cur && cur.commission_bps === c && cur.customer_fee_bps === f) return;
+      if (cur) cur.valid_to = new Date().toISOString();
+      D.fees.push({ id: uid(), vertical_id: vid, commission_bps: c, customer_fee_bps: f, valid_from: new Date().toISOString(), valid_to: null });
+    },
+    async updateSite(vid, s) {
+      const v = D.verticals.find((x) => x.id === vid); const next = { ...v, ...s };
+      if (!String(next.site_name || "").trim()) fail("Site name cannot be empty");
+      if (next.no_refund_hours > next.full_refund_days * 24) fail("The no-refund window must be shorter than the full-refund window");
+      if (next.charge_window_days <= next.full_refund_days) fail("Saved cards must be charged before the full-refund window closes");
+      if (next.partial_refund_pct < 0 || next.partial_refund_pct > 100) fail("Partial refund must be 0–100%");
+      Object.assign(v, s, { domain: s.domain ? String(s.domain).toLowerCase() : s.domain === "" ? null : v.domain });
+    },
+    signOut: async () => {},
+  };
+}
+
+/* ==========================================================================
+   App
+   ========================================================================== */
+const NAV = [
+  ["overview", "Overview"], ["approvals", "Approvals"], ["documents", "Documents"], ["problems", "Problems"],
+  ["travel", "Travel requests"], ["bookings", "Bookings"], ["money", "Money"], ["people", "People"], ["sites", "Sites and fees"],
+];
+const state = { api: null, view: "overview", counts: {}, sites: null, filters: { bookingStatus: "all", bookingQ: "", peopleRole: "freelancer", peopleQ: "", moneyShow: "open", docTab: "pending" } };
+
+function toast(text, bad = false) {
+  const t = $("#toast"); t.textContent = text; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), bad ? 6000 : 3200);
+}
+
+async function run(btn, fn, success) {
+  if (btn) btn.disabled = true;
+  try { const r = await fn(); if (success) toast(typeof success === "function" ? success(r) : success); await refresh(); return r; }
+  catch (e) { toast(e.message || String(e), true); }
+  finally { if (btn && btn.isConnected) btn.disabled = false; }
+}
+
+function renderNav() {
+  const c = state.counts;
+  const counts = { approvals: c.pending_freelancers, documents: c.pending_documents, problems: c.open_disputes, travel: c.travel_requests };
+  $("#nav").innerHTML = NAV.map(([k, l]) =>
+    `<button type="button" data-nav="${k}" ${state.view === k ? 'aria-current="page"' : ""}>${l}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</button>`).join("");
+}
+
+const VIEWS = {};
+let refreshSeq = 0;
+async function refresh() {
+  // Only the latest refresh may draw, so a slow earlier load can't overwrite a newer view.
+  const seq = ++refreshSeq;
+  let html;
+  try { const counts = await state.api.overview(); if (seq === refreshSeq) state.counts = counts; }
+  catch (e) { if (seq === refreshSeq) toast(e.message, true); }
+  try { html = await VIEWS[state.view](); }
+  catch (e) { html = `<div class="empty"><h3>Couldn't load this page</h3><p>${esc(e.message)}</p></div>`; }
+  if (seq !== refreshSeq) return;
+  renderNav();
+  $("#main").innerHTML = html;
+}
+function go(view) { state.view = view; $("#main").innerHTML = '<p class="loading">Loading…</p>'; refresh().then(() => $("#main").focus({ preventScroll: true })); window.scrollTo(0, 0); }
+const head = (title, lede, extra = "") => `<div class="head"><div><h1>${title}</h1>${lede ? `<p>${lede}</p>` : ""}</div>${extra}</div>`;
+const empty = (t, b) => `<div class="empty"><h3>${t}</h3><p>${b}</p></div>`;
+const siteName = (vid) => state.sites?.verticals.find((v) => v.id === vid)?.site_name || "";
+async function ensureSites() { if (!state.sites) state.sites = await state.api.sites(); return state.sites; }
+
+/* ---------- overview */
+VIEWS.overview = async () => {
+  const c = state.counts;
+  const expiring = await state.api.documents("expiring");
+  await ensureSites();
+  const tile = (n, k, view, attention) => `<button type="button" class="stat ${attention && n ? "attention" : ""}" data-nav="${view}"><div class="v">${n ?? 0}</div><div class="k">${k}</div></button>`;
+  return head("Overview", "What needs you today, and where the money is.") +
+    `<h2 style="margin-bottom:10px">Needs your decision</h2>
+     <div class="stats">
+       ${tile(c.pending_freelancers, "Freelancers to approve", "approvals", true)}
+       ${tile(c.pending_documents, "Documents to check", "documents", true)}
+       ${tile(c.open_disputes, "Problems reported", "problems", true)}
+       ${tile(c.travel_requests, "Travel to pay early", "travel", true)}
+     </div>
+     <h2 style="margin-bottom:10px">Bookings</h2>
+     <div class="stats">
+       ${tile(c.requests_waiting, "Waiting for a freelancer", "bookings")}
+       ${tile(c.awaiting_payment, "Waiting for payment", "bookings")}
+       ${tile(c.confirmed, "Confirmed, coming up", "bookings")}
+     </div>
+     <h2 style="margin-bottom:10px">Money</h2>
+     <div class="stats">
+       <div class="stat"><div class="v" style="font-size:20px">${moneyMap(c.held)}</div><div class="k">Held for confirmed bookings</div></div>
+       <div class="stat"><div class="v" style="font-size:20px">${moneyMap(c.earned_30d)}</div><div class="k">Privé earnings, last 30 days</div></div>
+       ${tile(c.refunds_queued, "Refunds waiting to be sent", "money")}
+       ${tile(c.payouts_queued, "Payouts waiting to be sent", "money")}
+       ${c.refunds_failed || c.payouts_failed ? tile((c.refunds_failed || 0) + (c.payouts_failed || 0), "Failed — check the worker", "money", true) : ""}
+     </div>
+     <div class="card"><div class="card-head"><h2>Documents expiring in 30 days</h2><span class="badge">${expiring.length}</span></div>
+       ${expiring.length ? `<div class="table-wrap" style="border:0"><table><thead><tr><th>Freelancer</th><th>Document</th><th>Expires</th></tr></thead><tbody>
+         ${expiring.map((d) => `<tr><td>${esc(d.freelancer_name)}</td><td>${esc(docName(d.document_type_id))}</td><td>${fmtDate(d.expires_on)}</td></tr>`).join("")}
+       </tbody></table></div><p class="small muted" style="margin-top:8px">They drop out of search automatically the day after expiry unless they upload a renewal.</p>`
+       : '<p class="muted">Nothing expiring soon.</p>'}</div>`;
+};
+const docName = (id) => state.sites?.docTypes.find((d) => d.id === id)?.name || "Document";
+
+/* ---------- approvals */
+VIEWS.approvals = async () => {
+  await ensureSites();
+  const rows = await state.api.pendingFreelancers();
+  return head("Approvals", "New freelancer applications. Approving lets them into search once their documents are approved and the payment provider has verified their payout account.") +
+    (rows.length ? `<div class="rows">${rows.map((p) => {
+      const f = p.freelancer || {};
+      const req = state.sites.docTypes.filter((d) => d.required && (!d.vertical_id || d.vertical_id === f.vertical_id));
+      const approved = p.docs.filter((d) => d.status === "approved").length, pending = p.docs.filter((d) => d.status === "pending").length;
+      return `<div class="row">
+        <div class="main">
+          <p class="title">${esc(p.full_name)} <span class="badge" style="margin-left:4px">${esc(siteName(f.vertical_id))}</span></p>
+          <p class="sub">${esc(p.email)} · ${esc([f.base_city, f.base_country].filter(Boolean).join(", ") || "No location yet")} · ${esc(TRAVEL[f.travel_scope] || "")} · applied ${fmtDate(p.created_at)}</p>
+          ${f.headline ? `<p style="margin-top:6px"><strong>${esc(f.headline)}</strong></p>` : '<p class="sub" style="color:var(--warn)">Profile not written yet</p>'}
+          ${f.bio ? `<p class="sub" style="margin-top:2px">${esc(f.bio.slice(0, 220))}${f.bio.length > 220 ? "…" : ""}</p>` : ""}
+          <p style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge ${approved >= req.length ? "b-ok" : ""}">Documents ${approved}/${req.length} approved</span>
+            ${pending ? `<span class="badge b-warn">${pending} waiting for you</span>` : ""}
+            <span class="badge ${f.payouts_enabled ? "b-ok" : ""}">${f.payouts_enabled ? "Payout account verified" : "No payout account yet"}</span>
+            ${f.onboarding_step < 5 ? `<span class="badge b-warn">Onboarding step ${f.onboarding_step} of 4</span>` : ""}
+          </p>
+        </div>
+        <div class="actions">
+          ${pending ? `<button class="btn btn-quiet" data-nav="documents">Check documents</button>` : ""}
+          <button class="btn btn-primary" data-act="approve-account" data-id="${p.id}">Approve</button>
+          <button class="btn btn-danger" data-act="reject-account" data-id="${p.id}" data-name="${esc(p.full_name)}">Reject</button>
+        </div></div>`; }).join("")}</div>`
+      : empty("No applications waiting", "New freelancer applications appear here."));
+};
+
+/* ---------- documents */
+VIEWS.documents = async () => {
+  await ensureSites();
+  const tab = state.filters.docTab;
+  const rows = await state.api.documents(tab);
+  return head("Documents", "Check each upload against the person and their trade. A rejected document tells the freelancer exactly what to fix.") +
+    `<div class="toolbar chips">${[["pending", "Waiting for review"], ["expiring", "Expiring soon"], ["rejected", "Rejected"]].map(([k, l]) =>
+      `<button class="chip" data-doc-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>` +
+    (rows.length ? `<div class="rows">${rows.map((d) => `<div class="row">
+        <div class="main">
+          <p class="title">${esc(d.freelancer_name)} · ${esc(docName(d.document_type_id))}</p>
+          <p class="sub">Uploaded ${fmtDateTime(d.uploaded_at)}${d.expires_on ? ` · expires ${fmtDate(d.expires_on)}` : " · no expiry"}</p>
+          ${d.rejection_reason ? `<p class="sub" style="color:var(--bad)">Rejected: ${esc(d.rejection_reason)}</p>` : ""}
+        </div>
+        <div class="actions">
+          <button class="btn btn-quiet" data-act="open-file" data-path="${esc(d.file_path)}">Open file</button>
+          ${d.status === "pending" ? `<button class="btn btn-primary" data-act="approve-doc" data-id="${d.id}">Approve</button>
+            <button class="btn btn-danger" data-act="toggle" data-target="rej-${d.id}">Reject…</button>` : badge(d.status)}
+        </div>
+        <form class="inline-form" id="rej-${d.id}" data-form="reject-doc" data-id="${d.id}" hidden>
+          <div><label class="lbl" for="reason-${d.id}">Reason (the freelancer sees this)</label>
+          <input id="reason-${d.id}" name="reason" placeholder="e.g. The photo is blurred — upload a clearer scan" required></div>
+          <div><button class="btn btn-danger" type="submit">Reject document</button></div>
+        </form></div>`).join("")}</div>`
+      : empty(tab === "pending" ? "All caught up" : "Nothing here", tab === "pending" ? "New uploads appear here." : "No documents in this list."));
+};
+
+/* ---------- problems */
+VIEWS.problems = async () => {
+  const rows = await state.api.disputes();
+  return head("Problems", "Payment to the freelancer is frozen until you decide. A partial refund comes out of the freelancer's share; Privé keeps its fees.") +
+    (rows.length ? `<div class="rows">${rows.map((d) => {
+      const b = d.booking, cur = b.currency;
+      const paid = sum(d.money.payments.filter((p) => p.status === "succeeded"), (p) => p.amount_cents);
+      const refundedAmt = sum(d.money.refunds.filter((r) => ["queued", "processing", "done"].includes(r.status)), (r) => r.amount_cents);
+      const travel = sum(d.money.payouts.filter((p) => p.kind === "travel" && p.status !== "cancelled"), (p) => p.amount_cents);
+      return `<div class="row">
+        <div class="main">
+          <p class="title">${esc(REASON[d.reason])} · ${esc(b.reference)} <span class="badge ${d.raised_by ? "b-warn" : ""}" style="margin-left:4px">${d.raised_by ? "Reported by customer" : "Opened automatically"}</span></p>
+          <p class="sub">${esc(b.customer_name)} booked ${esc(b.freelancer_name)} · ${esc(b.service_title || "Custom booking")} · ${fmtDate(b.event_date)} · ${esc(b.city)}, ${esc(b.country_code)}</p>
+          <p style="margin:8px 0">“${esc(d.details || "No details given")}”</p>
+          <p style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge ${b.arrived_at ? "b-ok" : "b-bad"}">${b.arrived_at ? "Arrival code entered " + fmtDateTime(b.arrived_at) : "No arrival code entered"}</span>
+            <span class="badge">Customer paid ${money(paid, cur)}</span>
+            <span class="badge">Freelancer's share ${money(b.freelancer_cents, cur)}</span>
+            ${travel ? `<span class="badge b-gold">Travel already paid ${money(travel, cur)}</span>` : ""}
+            ${refundedAmt ? `<span class="badge">Already refunded ${money(refundedAmt, cur)}</span>` : ""}
+          </p>
+          <button class="link" style="margin-top:8px" data-act="open-booking" data-id="${b.id}">Full booking details</button>
+        </div>
+        <form class="inline-form" data-form="resolve" data-id="${d.id}" data-cur="${cur}">
+          <div class="grid2">
+            <div><label class="lbl" for="out-${d.id}">Decision</label>
+              <select id="out-${d.id}" name="outcome">
+                <option value="release">Pay the freelancer in full</option>
+                <option value="partial_refund">Partial refund to the customer</option>
+                <option value="full_refund">Full refund to the customer</option>
+              </select></div>
+            <div><label class="lbl" for="amt-${d.id}">Refund amount (${cur}) — partial only</label>
+              <input id="amt-${d.id}" name="amount" inputmode="decimal" placeholder="e.g. 50"></div>
+          </div>
+          <div><label class="lbl" for="note-${d.id}">Note to both sides</label>
+            <input id="note-${d.id}" name="note" placeholder="What you decided and why"></div>
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+            <label class="check"><input type="checkbox" name="strike"> Give ${esc(b.freelancer_name)} a strike</label>
+            <button class="btn btn-primary" type="submit">Resolve</button>
+          </div>
+        </form></div>`; }).join("")}</div>`
+      : empty("No open problems", "When a customer reports something, or a job ends with no arrival code, it lands here."));
+};
+
+/* ---------- travel */
+VIEWS.travel = async () => {
+  const rows = await state.api.travelRequests();
+  return head("Travel requests", "Freelancers flying in can have travel paid early once the customer has paid in full. Check the proof matches the booking date and destination.") +
+    (rows.length ? `<div class="rows">${rows.map((b) => `<div class="row">
+        <div class="main">
+          <p class="title">${esc(b.freelancer_name)} → ${esc(b.city)}, ${esc(b.country_code)} · ${money(b.travel_cost_cents, b.currency)}</p>
+          <p class="sub">${esc(b.reference)} · ${esc(b.service_title || "")} for ${esc(b.customer_name)} on ${fmtDate(b.event_date)}</p>
+        </div>
+        <div class="actions">
+          ${b.travel_proof_path ? `<button class="btn btn-quiet" data-act="open-file" data-path="${esc(b.travel_proof_path)}">Open proof</button>` : ""}
+          <button class="btn btn-primary" data-act="travel" data-id="${b.id}" data-approve="1">Pay travel now</button>
+          <button class="btn btn-danger" data-act="travel" data-id="${b.id}" data-approve="0">Reject</button>
+        </div></div>`).join("")}</div>`
+      : empty("No travel requests", "Requests appear when a freelancer uploads proof of their travel booking."));
+};
+
+/* ---------- bookings */
+VIEWS.bookings = async () => {
+  await ensureSites();
+  const all = await state.api.bookings();
+  const f = state.filters, q = f.bookingQ.trim().toLowerCase();
+  const rows = all.filter((b) => (f.bookingStatus === "all" || b.status === f.bookingStatus) &&
+    (!q || [b.reference, b.customer_name, b.freelancer_name, b.city].some((x) => String(x || "").toLowerCase().includes(q))));
+  const statuses = ["all", "requested", "accepted", "confirmed", "completed", "cancelled", "expired", "declined"];
+  return head("Bookings", `${all.length} bookings across all sites. Select one for the money trail.`) +
+    `<div class="toolbar"><div class="chips">${statuses.map((s) => `<button class="chip" data-booking-status="${s}" aria-pressed="${f.bookingStatus === s}">${s === "all" ? "All" : (STATUS[s] || [, s])[1]} <span class="muted">${s === "all" ? all.length : all.filter((b) => b.status === s).length}</span></button>`).join("")}</div>
+      <input type="search" id="booking-q" placeholder="Search reference, name or city" value="${esc(f.bookingQ)}" aria-label="Search bookings"></div>
+     <div class="table-wrap"><table><thead><tr><th>Ref</th><th>Date</th><th>Customer</th><th>Freelancer</th><th>Where</th><th>Site</th><th class="num">Customer pays</th><th>Status</th></tr></thead><tbody>
+     ${rows.map((b) => `<tr class="click" data-act="open-booking" data-id="${b.id}" tabindex="0">
+        <td><strong>${esc(b.reference)}</strong></td><td>${fmtDate(b.event_date)}</td><td>${esc(b.customer_name)}</td><td>${esc(b.freelancer_name)}</td>
+        <td>${esc(b.city)}, ${esc(b.country_code)}${b.needs_travel ? ' <span class="badge b-gold">Travel</span>' : ""}</td><td class="small">${esc(siteName(b.vertical_id))}</td>
+        <td class="num">${b.total_cents ? money(b.total_cents, b.currency) : '<span class="muted">Not priced</span>'}</td><td>${badge(b.status)}${b.card_saved_at && b.charge_on ? ' <span class="badge">Card saved</span>' : ""}</td></tr>`).join("") ||
+        '<tr><td colspan="8" class="muted">No bookings match.</td></tr>'}
+     </tbody></table></div>`;
+};
+
+async function openBooking(id) {
+  const d = await state.api.booking(id); const b = d.booking, cur = b.currency;
+  await ensureSites();
+  const c = d.people[b.customer_id] || {}, fr = d.people[b.freelancer_id] || {};
+  const line = (k, v, cls = "") => `<div class="line ${cls}"><span>${k}</span><span class="num">${v}</span></div>`;
+  const moneyTable = (rows, cols) => rows.length ? `<div class="table-wrap"><table><thead><tr>${cols.map((c) => `<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td class="${c[2] || ""}">${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : '<p class="muted small">None.</p>';
+  const canCancel = ["requested", "accepted", "confirmed"].includes(b.status);
+  $("#drawer").innerHTML = `
+    <button class="btn btn-quiet close" data-act="close-drawer" aria-label="Close">Close</button>
+    <p class="small muted">${esc(siteName(b.vertical_id))} · created ${fmtDateTime(b.created_at)}</p>
+    <h2 id="drawer-title">${esc(b.reference)} ${badge(b.status)}</h2>
+    <p class="muted">${esc(b.service_title || "Custom booking")} · ${fmtDate(b.event_date)}${b.start_time ? " at " + b.start_time.slice(0, 5) : ""} · ${b.quantity} ${b.price_unit.includes("person") ? "guests" : "×"}</p>
+    <section class="card"><dl class="kv">
+      <dt>Customer</dt><dd>${esc(c.full_name || b.customer_name)}${c.email ? ` · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}</dd>
+      <dt>Freelancer</dt><dd>${esc(fr.full_name || b.freelancer_name)}${fr.email ? ` · <a href="mailto:${esc(fr.email)}">${esc(fr.email)}</a>` : ""}</dd>
+      <dt>Where</dt><dd>${esc([d.address, b.city, b.country_code].filter(Boolean).join(", "))}</dd>
+      ${b.requirements ? `<dt>Requirements</dt><dd>${esc(b.requirements)}</dd>` : ""}
+      ${b.notes ? `<dt>Notes</dt><dd>${esc(b.notes)}</dd>` : ""}
+      ${b.cancel_reason ? `<dt>Cancelled</dt><dd>${esc(b.cancel_reason)}${b.cancelled_by_role ? ` (by ${esc(b.cancelled_by_role)})` : ""}</dd>` : ""}
+    </dl></section>
+    <section class="card"><h3 style="margin-bottom:8px">Price</h3>${b.total_cents ? `<div class="lines">
+      ${line(`Service${b.price_unit.includes("person") ? ` (${money(b.unit_price_cents, cur)} × ${b.quantity})` : ""}`, money(b.subtotal_cents, cur))}
+      ${b.travel_cost_cents ? line("Travel", money(b.travel_cost_cents, cur)) : ""}
+      ${line(`Booking fee (${pct(b.customer_fee_bps)})`, money(b.customer_fee_cents, cur))}
+      ${line("Customer pays", money(b.total_cents, cur), "total")}
+      ${line(`Commission (${pct(b.commission_bps)})`, "− " + money(b.commission_cents, cur))}
+      ${line("Freelancer gets", money(b.freelancer_cents, cur), "total")}
+      ${line("Privé keeps", money(b.customer_fee_cents + b.commission_cents, cur))}</div>` : '<p class="muted">Priced when the freelancer accepts.</p>'}</section>
+    <section class="card"><h3 style="margin-bottom:8px">Timeline</h3><dl class="kv">
+      ${b.status === "requested" ? `<dt>Reply due</dt><dd>${fmtDateTime(b.respond_by)}</dd>` : ""}
+      ${b.accepted_at ? `<dt>Accepted</dt><dd>${fmtDateTime(b.accepted_at)}</dd>` : ""}
+      ${b.status === "accepted" ? `<dt>Payment due</dt><dd>${fmtDateTime(b.pay_by)}</dd>` : ""}
+      ${b.confirmed_at ? `<dt>Confirmed</dt><dd>${fmtDateTime(b.confirmed_at)}${b.card_saved_at ? " (card saved)" : ""}</dd>` : ""}
+      ${b.charge_on ? `<dt>Card charged on</dt><dd>${fmtDate(b.charge_on)}</dd>` : ""}
+      ${b.charge_retry_by ? `<dt>Card failed, fix by</dt><dd>${fmtDateTime(b.charge_retry_by)}</dd>` : ""}
+      ${["confirmed", "completed"].includes(b.status) ? `<dt>Arrival code</dt><dd>${b.arrived_at ? "Entered " + fmtDateTime(b.arrived_at) : `Not entered${b.arrival_attempts ? ` (${b.arrival_attempts} wrong tries)` : ""}`}</dd>` : ""}
+      ${b.customer_confirmed_at ? `<dt>Customer said all went well</dt><dd>${fmtDateTime(b.customer_confirmed_at)}</dd>` : ""}
+      ${b.release_after && !b.released_at ? `<dt>Release from</dt><dd>${fmtDateTime(b.release_after)}</dd>` : ""}
+      ${b.released_at ? `<dt>Released</dt><dd>${fmtDateTime(b.released_at)}</dd>` : ""}
+      ${b.travel_release !== "none" ? `<dt>Early travel</dt><dd>${esc(b.travel_release)}</dd>` : ""}
+    </dl></section>
+    <section><h3 style="margin-bottom:8px">Payments in</h3>${moneyTable(d.payments, [["When", (r) => fmtDateTime(r.created_at)], ["Provider", (r) => esc(r.provider)], ["Amount", (r) => money(r.amount_cents, r.currency), "num"], ["Status", (r) => badge(r.status)]])}</section>
+    <section><h3 style="margin-bottom:8px">Refunds to customer</h3>${moneyTable(d.refunds, [["When", (r) => fmtDateTime(r.created_at)], ["Why", (r) => esc(r.reason.replace(/_/g, " "))], ["Amount", (r) => money(r.amount_cents, r.currency), "num"], ["Status", (r) => badge(r.status)]])}</section>
+    <section><h3 style="margin-bottom:8px">Payouts to freelancer</h3>${moneyTable(d.payouts, [["When", (r) => fmtDateTime(r.created_at)], ["For", (r) => esc(r.kind)], ["Amount", (r) => money(r.amount_cents, r.currency), "num"], ["Status", (r) => badge(r.status)]])}</section>
+    ${d.disputes.length ? `<section><h3 style="margin-bottom:8px">Problems</h3>${d.disputes.map((x) => `<div class="note" style="margin-bottom:8px"><strong>${esc(REASON[x.reason])}</strong> · ${badge(x.status)} ${x.outcome ? `· ${esc(x.outcome.replace(/_/g, " "))}` : ""}<br>${esc(x.details)}${x.resolution_note ? `<br><em>${esc(x.resolution_note)}</em>` : ""}</div>`).join("")}</section>` : ""}
+    ${canCancel ? `<section class="card"><h3 style="margin-bottom:6px">Cancel as admin</h3>
+      <p class="small muted" style="margin-bottom:10px">${b.status === "confirmed" ? "The customer gets everything they paid back. No strike is given — resolve a problem with a strike if it's the freelancer's fault." : "Nothing has been charged yet."}</p>
+      <form data-form="cancel-booking" data-id="${b.id}" data-cur="${cur}" class="inline-form" style="border:0;padding:0">
+        <input name="reason" placeholder="Reason (both sides see it)" required aria-label="Reason for cancelling">
+        <div><button class="btn btn-danger" type="submit">Cancel booking</button></div></form></section>` : ""}`;
+  $("#scrim").hidden = false; $("#drawer").hidden = false; $("#drawer .close").focus();
+}
+function closeDrawer() { $("#scrim").hidden = true; $("#drawer").hidden = true; }
+
+/* ---------- money */
+VIEWS.money = async () => {
+  const m = await state.api.money(); const show = state.filters.moneyShow;
+  const keep = (r) => show === "all" || ["queued", "processing", "failed"].includes(r.status);
+  const refunds = m.refunds.filter(keep), payouts = m.payouts.filter(keep);
+  const ref = (id) => m.bookings[id] || {};
+  const totals = (rows) => { const t = {}; rows.filter((r) => ["queued", "processing"].includes(r.status)).forEach((r) => (t[r.currency] = (t[r.currency] || 0) + r.amount_cents)); return moneyMap(t); };
+  return head("Money", "Refunds and payouts are created by the rules and sent by the payment worker. This page is for checking they went through.") +
+    `<div class="toolbar chips">${[["open", "Waiting or failed"], ["all", "Everything"]].map(([k, l]) => `<button class="chip" data-money-show="${k}" aria-pressed="${show === k}">${l}</button>`).join("")}</div>
+     <div class="stats"><div class="stat"><div class="v" style="font-size:20px">${totals(m.refunds)}</div><div class="k">Refunds waiting to be sent</div></div>
+       <div class="stat"><div class="v" style="font-size:20px">${totals(m.payouts)}</div><div class="k">Payouts waiting to be sent</div></div></div>
+     <div class="card"><div class="card-head"><h2>Refunds to customers</h2></div>${refunds.length ? `<div class="table-wrap" style="border:0"><table><thead><tr><th>Booking</th><th>Customer</th><th>Why</th><th>Created</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+       ${refunds.map((r) => `<tr class="click" data-act="open-booking" data-id="${r.booking_id}" tabindex="0"><td><strong>${esc(ref(r.booking_id).reference)}</strong></td><td>${esc(ref(r.booking_id).customer_name)}</td><td>${esc(r.reason.replace(/_/g, " "))}</td><td>${fmtDateTime(r.created_at)}</td><td class="num">${money(r.amount_cents, r.currency)}</td><td>${badge(r.status)}${r.failure_reason ? `<div class="small" style="color:var(--bad)">${esc(r.failure_reason)}</div>` : ""}</td></tr>`).join("")}
+       </tbody></table></div>` : '<p class="muted">Nothing waiting.</p>'}</div>
+     <div class="card"><div class="card-head"><h2>Payouts to freelancers</h2></div>${payouts.length ? `<div class="table-wrap" style="border:0"><table><thead><tr><th>Booking</th><th>Freelancer</th><th>For</th><th>Created</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+       ${payouts.map((p) => `<tr class="click" data-act="open-booking" data-id="${p.booking_id}" tabindex="0"><td><strong>${esc(ref(p.booking_id).reference)}</strong></td><td>${esc(ref(p.booking_id).freelancer_name)}</td><td>${esc(p.kind)}</td><td>${fmtDateTime(p.created_at)}</td><td class="num">${money(p.amount_cents, p.currency)}</td><td>${badge(p.status)}${p.failure_reason ? `<div class="small" style="color:var(--bad)">${esc(p.failure_reason)}</div>` : ""}</td></tr>`).join("")}
+       </tbody></table></div>` : '<p class="muted">Nothing waiting.</p>'}</div>`;
+};
+
+/* ---------- people */
+VIEWS.people = async () => {
+  await ensureSites();
+  const f = state.filters, role = f.peopleRole, q = f.peopleQ.trim().toLowerCase();
+  const all = await state.api.people(role);
+  const rows = all.filter((p) => !q || [p.full_name, p.email, p.city].some((x) => String(x || "").toLowerCase().includes(q)));
+  return head("People", "Suspending hides a freelancer from search and stops new bookings. Bookings already confirmed are not cancelled automatically.") +
+    `<div class="toolbar"><div class="chips">${[["freelancer", "Freelancers"], ["customer", "Customers"]].map(([k, l]) => `<button class="chip" data-people-role="${k}" aria-pressed="${role === k}">${l}</button>`).join("")}</div>
+      <input type="search" id="people-q" placeholder="Search name, email or city" value="${esc(f.peopleQ)}" aria-label="Search people"></div>
+     <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Location</th>${role === "freelancer" ? "<th>Site</th><th>Jobs</th><th>Strikes</th>" : ""}<th>Joined</th><th>Status</th><th></th></tr></thead><tbody>
+     ${rows.map((p) => `<tr><td><strong>${esc(p.full_name || "—")}</strong>${role === "freelancer" && p.freelancer?.headline ? `<div class="small muted">${esc(p.freelancer.headline)}</div>` : ""}</td>
+        <td>${esc(p.email)}</td><td>${esc([p.city, p.country_code].filter(Boolean).join(", "))}</td>
+        ${role === "freelancer" ? `<td class="small">${esc(siteName(p.freelancer?.vertical_id))}</td><td class="num">${p.freelancer?.jobs_completed ?? 0}</td><td class="num">${p.strikes ? `<span class="badge b-bad">${p.strikes}</span>` : "0"}</td>` : ""}
+        <td>${fmtDate(p.created_at)}</td><td>${badge(p.status)}</td>
+        <td>${p.status === "approved" ? `<button class="btn btn-danger" data-act="set-status" data-id="${p.id}" data-status="suspended" data-name="${esc(p.full_name)}">Suspend</button>`
+          : ["suspended", "rejected"].includes(p.status) ? `<button class="btn btn-quiet" data-act="set-status" data-id="${p.id}" data-status="approved" data-name="${esc(p.full_name)}">Reinstate</button>`
+          : `<button class="btn btn-quiet" data-nav="approvals">Review</button>`}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">No one found.</td></tr>`}
+     </tbody></table></div>`;
+};
+
+/* ---------- sites and fees */
+const SETTINGS = [
+  ["respond_hours", "Freelancer must reply within", "hours"], ["pay_hours", "Customer must pay within", "hours"],
+  ["charge_window_days", "Charge saved cards", "days before"], ["release_hours", "Pay freelancer", "hours after start"],
+  ["full_refund_days", "Full refund if cancelled", "days or more before"], ["partial_refund_pct", "Partial refund", "% of the service"],
+  ["no_refund_hours", "No refund within", "hours"], ["strikes_to_suspend", "Suspend after", "strikes in a year"],
+];
+VIEWS.sites = async () => {
+  state.sites = await state.api.sites();
+  const { verticals, fees } = state.sites;
+  return head("Sites and fees", "Each site has its own fees and rules. Changes apply to new bookings; existing bookings keep what they were agreed under.") +
+    verticals.map((v) => {
+      const cur = fees.find((f) => f.vertical_id === v.id && !f.valid_to) || { commission_bps: 0, customer_fee_bps: 0 };
+      const hist = fees.filter((f) => f.vertical_id === v.id);
+      return `<div class="card">
+        <div class="card-head"><h2>${esc(v.site_name)} <span class="small muted" style="font-family:var(--sans)">${esc(v.noun_plural)}</span></h2>${v.active ? '<span class="badge b-ok">Live</span>' : '<span class="badge">Switched off</span>'}</div>
+        <form data-form="fees" data-id="${v.id}">
+          <h3 style="margin-bottom:10px">Fees</h3>
+          <div class="settings-grid">
+            <div class="field"><label class="lbl" for="com-${v.id}">Commission from freelancer (%)</label><input id="com-${v.id}" name="commission" inputmode="decimal" value="${cur.commission_bps / 100}"></div>
+            <div class="field"><label class="lbl" for="fee-${v.id}">Booking fee from customer (%)</label><input id="fee-${v.id}" name="fee" inputmode="decimal" value="${cur.customer_fee_bps / 100}"></div>
+          </div>
+          <p class="small muted" style="margin:-4px 0 10px">On a ${money(30000, "EUR")} job: customer pays ${money(30000 + Math.round(30000 * cur.customer_fee_bps / 10000), "EUR")}, freelancer gets ${money(30000 - Math.round(30000 * cur.commission_bps / 10000), "EUR")}, Privé keeps ${money(Math.round(30000 * (cur.customer_fee_bps + cur.commission_bps) / 10000), "EUR")}.</p>
+          <button class="btn btn-primary" type="submit">Save fees</button>
+          ${hist.length > 1 ? `<details style="margin-top:10px"><summary class="small" style="cursor:pointer">Fee history (${hist.length})</summary><ul class="small muted" style="list-style:none;margin-top:6px;display:grid;gap:3px">${hist.map((h) => `<li>${pct(h.commission_bps)} commission · ${pct(h.customer_fee_bps)} booking fee — ${fmtDate(h.valid_from)} → ${h.valid_to ? fmtDate(h.valid_to) : "now"}</li>`).join("")}</ul></details>` : ""}
+        </form>
+        <form data-form="site" data-id="${v.id}" style="margin-top:20px;border-top:1px solid var(--sand-deep);padding-top:16px">
+          <h3 style="margin-bottom:10px">Site</h3>
+          <div class="settings-grid">
+            <div class="field"><label class="lbl" for="sn-${v.id}">Site name</label><input id="sn-${v.id}" name="site_name" value="${esc(v.site_name)}"></div>
+            <div class="field"><label class="lbl" for="dm-${v.id}">Domain</label><input id="dm-${v.id}" name="domain" value="${esc(v.domain || "")}" placeholder="privechef.com"></div>
+            <div class="field"><label class="lbl" for="tg-${v.id}">Tagline</label><input id="tg-${v.id}" name="tagline" value="${esc(v.tagline || "")}"></div>
+            <div class="field"><label class="lbl" for="ac-${v.id}">Status</label><select id="ac-${v.id}" name="active"><option value="true" ${v.active ? "selected" : ""}>Live</option><option value="false" ${v.active ? "" : "selected"}>Switched off</option></select></div>
+          </div>
+          <h3 style="margin:6px 0 10px">Booking and cancellation rules</h3>
+          <div class="settings-grid">${SETTINGS.map(([k, l, unit]) => `<div class="field"><label class="lbl" for="${k}-${v.id}">${l} <span style="font-weight:400">(${unit})</span></label><input id="${k}-${v.id}" name="${k}" type="number" min="0" value="${v[k]}"></div>`).join("")}</div>
+          <button class="btn btn-primary" type="submit">Save site</button>
+        </form></div>`; }).join("");
+};
+
+/* ==========================================================================
+   Events
+   ========================================================================== */
+document.addEventListener("click", async (e) => {
+  const nav = e.target.closest("[data-nav]"); if (nav) { closeDrawer(); return go(nav.dataset.nav); }
+  const chip = e.target.closest("[data-booking-status],[data-people-role],[data-money-show],[data-doc-tab]");
+  if (chip) {
+    const d = chip.dataset;
+    if (d.bookingStatus) state.filters.bookingStatus = d.bookingStatus;
+    if (d.peopleRole) state.filters.peopleRole = d.peopleRole;
+    if (d.moneyShow) state.filters.moneyShow = d.moneyShow;
+    if (d.docTab) state.filters.docTab = d.docTab;
+    return refresh();
+  }
+  if (e.target === $("#scrim")) return closeDrawer();
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const { act, id } = el.dataset;
+  if (act === "close-drawer") return closeDrawer();
+  if (act === "open-booking") return openBooking(id).catch((err) => toast(err.message, true));
+  if (act === "toggle") { const t = document.getElementById(el.dataset.target); t.hidden = !t.hidden; if (!t.hidden) t.querySelector("input")?.focus(); return; }
+  if (act === "open-file") {
+    const w = window.open("about:blank", "_blank");
+    try { const url = await state.api.fileUrl(el.dataset.path); if (w) w.location = url; else location.assign(url); }
+    catch (err) { if (w) w.close(); toast(err.message, true); }
+    return;
+  }
+  if (act === "approve-account") return run(el, () => state.api.setAccountStatus(id, "approved"), "Approved. They'll appear once their documents and payout account are ready.");
+  if (act === "reject-account") { if (!confirm(`Reject ${el.dataset.name}'s application?`)) return; return run(el, () => state.api.setAccountStatus(id, "rejected"), "Application rejected."); }
+  if (act === "set-status") {
+    const s = el.dataset.status; if (s === "suspended" && !confirm(`Suspend ${el.dataset.name}? They'll disappear from search straight away.`)) return;
+    return run(el, () => state.api.setAccountStatus(id, s), s === "suspended" ? "Suspended." : "Reinstated.");
+  }
+  if (act === "approve-doc") return run(el, () => state.api.reviewDocument(id, true), "Document approved.");
+  if (act === "travel") { const ok = el.dataset.approve === "1"; return run(el, () => state.api.reviewTravel(id, ok), ok ? "Travel payout queued." : "Travel request rejected."); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#drawer").hidden) closeDrawer();
+  if (e.key === "Enter" && e.target.matches("tr.click")) e.target.click();
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "booking-q" || e.target.id === "people-q") {
+    state.filters[e.target.id === "booking-q" ? "bookingQ" : "peopleQ"] = e.target.value;
+    clearTimeout(state.qt); const id = e.target.id, pos = e.target.selectionStart;
+    state.qt = setTimeout(async () => { await refresh(); const i = document.getElementById(id); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 250);
+  }
+});
+document.addEventListener("submit", async (e) => {
+  const form = e.target.closest("[data-form]"); if (!form) return;
+  e.preventDefault();
+  const fd = new FormData(form), id = form.dataset.id, btn = form.querySelector("[type=submit]");
+  const kind = form.dataset.form;
+  if (kind === "reject-doc") {
+    const reason = String(fd.get("reason") || "").trim(); if (!reason) return toast("Give a reason so the freelancer knows what to fix.", true);
+    return run(btn, () => state.api.reviewDocument(id, false, reason), "Document rejected. The freelancer has been told why.");
+  }
+  if (kind === "resolve") {
+    const outcome = fd.get("outcome"); let refund = null;
+    if (outcome === "partial_refund") { refund = toCents(fd.get("amount")); if (!(refund > 0)) return toast("Enter the refund amount for a partial refund.", true); }
+    const label = { release: "Pay the freelancer in full", partial_refund: `Refund ${money(refund, form.dataset.cur)} to the customer`, full_refund: "Refund the customer in full" }[outcome];
+    if (!confirm(`${label}? This can't be undone.`)) return;
+    return run(btn, () => state.api.resolveDispute(id, outcome, refund, String(fd.get("note") || ""), fd.get("strike") === "on"), "Resolved. The payment worker will send the money.");
+  }
+  if (kind === "cancel-booking") {
+    const reason = String(fd.get("reason") || "").trim(); if (!reason) return toast("Give a reason for cancelling.", true);
+    if (!confirm("Cancel this booking? Anything the customer paid is refunded.")) return;
+    const cur = form.dataset.cur;
+    const r = await run(btn, () => state.api.cancelBooking(id, reason), (amt) => amt ? `Cancelled. Refund of ${money(amt, cur)} queued.` : "Cancelled. Nothing had been charged.");
+    if (r !== undefined) openBooking(id).catch(() => closeDrawer());
+    return;
+  }
+  if (kind === "fees") {
+    const c = Math.round(Number(fd.get("commission")) * 100), f = Math.round(Number(fd.get("fee")) * 100);
+    if (![c, f].every((n) => Number.isFinite(n) && n >= 0 && n <= 5000)) return toast("Fees must be between 0 and 50%.", true);
+    state.sites = null;
+    return run(btn, () => state.api.setFeeRates(id, c, f), "Fees saved. New bookings use them; existing bookings keep theirs.");
+  }
+  if (kind === "site") {
+    const s = { site_name: String(fd.get("site_name")).trim(), domain: String(fd.get("domain")).trim(), tagline: String(fd.get("tagline")).trim(), active: fd.get("active") === "true" };
+    for (const [k] of SETTINGS) { const n = Number(fd.get(k)); if (!Number.isInteger(n) || n < 0) return toast("Rules must be whole numbers.", true); s[k] = n; }
+    state.sites = null;
+    return run(btn, () => state.api.updateSite(id, s), "Site saved.");
+  }
+});
+
+/* ==========================================================================
+   Start up
+   ========================================================================== */
+const CONFIG_KEY = "prive-admin-config";
+const loadConfig = () => { try { return JSON.parse(localStorage.getItem(CONFIG_KEY)) || {}; } catch { return {}; } };
+const saveConfig = (c) => { try { localStorage.setItem(CONFIG_KEY, JSON.stringify(c)); } catch {} };
+
+async function enter(api, me) {
+  state.api = api; state.sites = null;
+  $("#who").textContent = api.mode === "demo" ? "Exploring sample data" : `${me.full_name || me.email}`;
+  $("#demo-flag").hidden = api.mode !== "demo";
+  $("#signout-btn").textContent = api.mode === "demo" ? "Leave sample data" : "Sign out";
+  $("#connect").hidden = true; $("#app").hidden = false;
+  go("overview");
+}
+function showError(msg) { const el = $("#connect-error"); el.textContent = msg; el.hidden = !msg; }
+
+function client(cfg) {
+  if (!window.supabase?.createClient) throw new Error("Couldn't load the Supabase library. Check your internet connection.");
+  return window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, storageKey: "prive-admin-auth" } });
+}
+async function checkAdmin(sb) {
+  const api = liveApi(sb);
+  const { data: isAdmin, error } = await sb.rpc("is_admin");
+  if (error) throw new Error(error.message);
+  if (!isAdmin) { await sb.auth.signOut(); throw new Error("This account isn't an admin. Ask for it to be promoted in the database first."); }
+  return { api, me: await api.me() };
+}
+
+$("#connect-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); showError("");
+  const cfg = { url: $("#sb-url").value.trim().replace(/\/$/, ""), key: $("#sb-key").value.trim() };
+  const email = $("#email").value.trim(), password = $("#password").value;
+  if (!/^https?:\/\//.test(cfg.url) || !cfg.key) { $("#conn-details").open = true; return showError("Enter your Supabase project URL and anon key first."); }
+  if (!email || !password) return showError("Enter your email and password.");
+  const btn = $("#signin-btn"); btn.disabled = true; btn.textContent = "Signing in…";
+  try {
+    const sb = client(cfg);
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(error.message === "Invalid login credentials" ? "That email and password don't match an account." : error.message);
+    saveConfig(cfg);
+    const { api, me } = await checkAdmin(sb);
+    $("#password").value = "";
+    await enter(api, me);
+  } catch (err) { showError(err.message || String(err)); }
+  finally { btn.disabled = false; btn.textContent = "Sign in"; }
+});
+$("#demo-btn").addEventListener("click", async () => { const api = demoApi(); await enter(api, await api.me()); });
+$("#refresh-btn").addEventListener("click", () => { state.sites = null; refresh().then(() => toast("Up to date.")); });
+$("#signout-btn").addEventListener("click", async () => {
+  try { await state.api?.signOut(); } catch {}
+  state.api = null; closeDrawer(); $("#app").hidden = true; $("#connect").hidden = false; showError("");
+});
+
+(async function init() {
+  const cfg = loadConfig();
+  $("#sb-url").value = cfg.url || ""; $("#sb-key").value = cfg.key || "";
+  if (!cfg.url) $("#conn-details").open = true;
+  if (cfg.url && cfg.key && window.supabase?.createClient) {
+    try {
+      const sb = client(cfg);
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) { const { api, me } = await checkAdmin(sb); return enter(api, me); }
+    } catch (err) { showError(err.message); }
+  }
+})();
+</script>
+</body>
+</html>

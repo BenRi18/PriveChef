@@ -353,6 +353,20 @@ select pg_temp.expect_error($$select queue_refund((select id from bookings limit
 select pg_temp.check((select count(*) from payouts) = 0, 'customers cannot see freelancer payouts');
 
 \echo
+\echo ===== Admin page functions
+select pg_temp.as_user(:admin);
+select admin_overview() as ov \gset
+select pg_temp.check((:'ov'::jsonb->>'pending_freelancers')::int >= 0 and :'ov'::jsonb ? 'held', 'overview returns counts and money held');
+select pg_temp.check((:'ov'::jsonb->'earned_30d'->>'EUR')::int > 0, 'overview shows earnings from completed jobs');
+select admin_update_site((select id from verticals where slug = 'entertainers'), '{"site_name":"Privé Stage","domain":"PriveStage.com","release_hours":24}');
+select pg_temp.check((select domain from verticals where slug = 'entertainers') = 'privestage.com' and (select release_hours from verticals where slug = 'entertainers') = 24, 'admin edits site settings');
+select pg_temp.expect_error($$select admin_update_site((select id from verticals where slug = 'chefs'), '{"charge_window_days":3}')$$, 'settings that break the refund tiers are refused');
+select pg_temp.expect_error($$select admin_update_site((select id from verticals where slug = 'chefs'), '{"id":"x"}')$$, 'unknown settings are refused');
+select pg_temp.as_user(:sarah);
+select pg_temp.expect_error('select admin_overview()', 'customers cannot see the admin overview');
+select pg_temp.expect_error($$select admin_update_site((select id from verticals where slug = 'chefs'), '{"active":false}')$$, 'customers cannot edit sites');
+
+\echo
 \echo ===== Expiry hides a freelancer
 reset role;
 update verification_documents set expires_on = current_date - 1

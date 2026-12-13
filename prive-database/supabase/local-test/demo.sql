@@ -14,6 +14,9 @@ delete from public.customers where profile_id = '00000000-0000-4000-8000-0000000
 update public.profiles set status = 'approved' where id in (
  '00000000-0000-4000-8000-000000000201','00000000-0000-4000-8000-000000000202','00000000-0000-4000-8000-000000000203');
 
+update public.freelancers set payouts_enabled = true, payout_provider = 'stripe', payout_account_id = 'acct_' || left(profile_id::text, 8) || right(profile_id::text, 3)
+ where profile_id in ('00000000-0000-4000-8000-000000000201','00000000-0000-4000-8000-000000000202','00000000-0000-4000-8000-000000000203');
+
 update public.freelancers set headline = 'Modern Canarian tasting menus', travel_scope = 'international',
   bio = 'Fifteen years across kitchens in Tenerife, San Sebastián and Lisbon.', languages = '{English,Spanish,Portuguese}',
   years_experience = 15, onboarding_step = 5 where profile_id = '00000000-0000-4000-8000-000000000201';

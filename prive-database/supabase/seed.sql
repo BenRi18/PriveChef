@@ -53,11 +53,10 @@ join (values
 ) as d(slug, code, name, help, has_expiry, required, sort) on d.slug = v.slug
 where not exists (select 1 from public.document_types x where x.vertical_id = v.id and x.code = d.code);
 
--- ---------------------------------------------------------------- starting fees
--- Flat fee per confirmed booking. Change later in the admin portal or with
--- admin_set_booking_fee(); history is kept.
-insert into public.booking_fees (vertical_id, amount_cents, currency)
-select v.id, f.amount, 'EUR'
-from public.verticals v
-join (values ('chefs', 1500), ('entertainers', 2000), ('photographers', 2000)) as f(slug, amount) on f.slug = v.slug
-where not exists (select 1 from public.booking_fees b where b.vertical_id = v.id and b.valid_to is null);
+-- ---------------------------------------------------------------- fee rates
+-- Percentages of the service price, so they work in every currency:
+-- 12% commission from the freelancer, 5% booking fee from the customer.
+-- Change later with admin_set_fee_rates(); history is kept.
+insert into public.fee_rates (vertical_id, commission_bps, customer_fee_bps)
+select v.id, 1200, 500 from public.verticals v
+where not exists (select 1 from public.fee_rates f where f.vertical_id = v.id and f.valid_to is null);

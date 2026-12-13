@@ -1,0 +1,6 @@
+node_modules
+.next
+*.tsbuildinfo
+# Never commit secrets. Keep .env.example (no real values) for reference.
+.env*
+!.env.example

@@ -1,6 +1,6 @@
 -- 0009 · Payment tables
 --
--- Money never sits in a Privé bank account. A licensed provider (Stripe
+-- Money never sits in the platform's bank account. A licensed provider (Stripe
 -- Connect, Mangopay, Adyen…) takes the customer's payment, holds it, and
 -- pays the freelancer when told to. These tables record what was agreed and
 -- what the provider did; a server worker carries out the queued refunds and
@@ -9,8 +9,8 @@
 -- Money model (all in the booking's currency, in cents):
 --   service subtotal  = freelancer's price (× guests/hours where it's per unit)
 --   travel            = quoted by the freelancer when accepting
---   customer fee      = customer_fee_bps of the subtotal   → Privé
---   commission        = commission_bps of the subtotal     → Privé
+--   customer fee      = customer_fee_bps of the subtotal   → platform
+--   commission        = commission_bps of the subtotal     → platform
 --   customer pays     = subtotal + travel + customer fee
 --   freelancer gets   = subtotal − commission + travel
 -- Percentages work in every currency, which a flat €15 fee did not.

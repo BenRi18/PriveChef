@@ -6,6 +6,7 @@ import { getPublicFreelancer, getPublicServices } from "@/features/freelancers/q
 import { countryName, getCountries } from "@/features/countries/queries";
 import { BookingForm } from "@/features/bookings/components/booking-form";
 import { PageHeading } from "@/components/layout/portal-shell";
+import { ensureOnThisSite } from "@/features/verticals/guards";
 
 type Props = { params: Promise<{ freelancerId: string }>; searchParams: Promise<{ service?: string }> };
 
@@ -14,6 +15,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   if (!/^[0-9a-f-]{36}$/.test(freelancerId)) notFound();
   const f = await getPublicFreelancer(freelancerId);
   if (!f || !f.is_visible) notFound();
+  await ensureOnThisSite({ slug: f.vertical_slug }, `/customer/book/${freelancerId}`);
   const [services, rate, base] = await Promise.all([getPublicServices(freelancerId), getFeeRate(v.id), countryName(f.base_country)]);
   const first = f.display_name.split(" ")[0];
 

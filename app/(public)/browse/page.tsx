@@ -60,14 +60,14 @@ export default async function Browse({ searchParams }: { searchParams: SP }) {
               <section style={{ marginBottom: 40 }}>
                 {country ? <h2 style={{ fontSize: 22, marginBottom: 4 }}>Based in {place}</h2> : null}
                 {country ? <p className="muted small" style={{ marginBottom: 16 }}>No travel costs.</p> : null}
-                <div className="f-grid">{local.map(card)}</div>
+                <ul className="menu-list browse-list">{local.map(card)}</ul>
               </section>
             ) : null}
             {travels.length > 0 ? (
               <section>
                 <h2 style={{ fontSize: 22, marginBottom: 4 }}>{capitalise(v.noun_plural)} who&apos;ll travel to {place}</h2>
                 <p className="muted small" style={{ marginBottom: 16 }}>Based elsewhere. They&apos;ll add any travel cost to their price before you pay.</p>
-                <div className="f-grid">{travels.map(card)}</div>
+                <ul className="menu-list browse-list">{travels.map(card)}</ul>
               </section>
             ) : null}
           </>

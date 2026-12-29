@@ -5,6 +5,7 @@ import { getVertical } from "@/features/verticals/queries";
 import { getPublicFreelancer, getPublicServices } from "@/features/freelancers/queries";
 import { countryName } from "@/features/countries/queries";
 import { avatarUrl, initials, money, travelLabel } from "@/lib/format";
+import { ensureOnThisSite } from "@/features/verticals/guards";
 
 type Props = { params: Promise<{ id: string }> };
 const UUID = /^[0-9a-f-]{36}$/;
@@ -20,6 +21,7 @@ export default async function ProfilePage({ params }: Props) {
   if (!UUID.test(id)) notFound();
   const [v, f] = await Promise.all([getVertical(), getPublicFreelancer(id)]);
   if (!f) notFound();
+  await ensureOnThisSite({ slug: f.vertical_slug }, `/profile/${id}`);
   const [services, country] = await Promise.all([getPublicServices(id), countryName(f.base_country)]);
   const photo = avatarUrl(f.photo_path);
   const first = f.display_name.split(" ")[0];

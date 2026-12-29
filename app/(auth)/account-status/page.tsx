@@ -10,7 +10,7 @@ export default async function AccountStatus() {
 
   const [title, body] =
     role === "admin"
-      ? ["You're signed in as an admin", "Approvals, documents, problems, bookings and fees are managed in the Privé admin page (prive-admin.html), using this same email and password."]
+      ? ["You're signed in as an admin", "Approvals, documents, problems, bookings and fees are managed in the Get Your Top admin page (getyourtop-admin.html), using this same email and password."]
       : status === "rejected"
         ? ["Your application wasn't approved", "Thanks for applying. We weren't able to approve your profile this time. Reply to our email if you'd like to know why or to apply again."]
         : ["Your account is paused", "Search and new bookings are switched off for this account. Contact us to sort it out."];

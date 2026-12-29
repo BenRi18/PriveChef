@@ -1,12 +1,12 @@
-# Privé — database
+# Get Your Top — database
 
-Supabase / Postgres database for the Privé sites: **Privé Chef**, **Privé Stage**
-(entertainers) and **Privé Lens** (photographers). One database runs every site;
+Supabase / Postgres database for the Get Your Top sites: **Get Your Top Chef**,
+**Get Your Top Entertainer** and **Get Your Top Photographer**. One database runs every site;
 each site is a row in `verticals`.
 
 Same blueprint as Brighttemp Booking Hub:
 
-| Brighttemp       | Privé           |
+| Brighttemp       | Get Your Top    |
 |------------------|-----------------|
 | Practice         | **Customer** — hires |
 | Locum            | **Freelancer** — is hired |
@@ -17,7 +17,7 @@ Same blueprint as Brighttemp Booking Hub:
 
 ## How money works
 
-Privé never holds money itself. A licensed payment provider (Stripe Connect,
+The platform never holds money itself. A licensed payment provider (Stripe Connect,
 Mangopay or Adyen) takes the customer's payment, holds it, and pays the
 freelancer when the database says the job is done. The database records what
 was agreed and what happened; a small server worker talks to the provider.
@@ -36,7 +36,7 @@ requested ──► accepted ──► confirmed ──► completed
 |---|---|
 | Customer pays | service + travel + 5% booking fee |
 | Freelancer gets | service − 12% commission + travel |
-| Privé keeps | booking fee + commission |
+| The platform keeps | booking fee + commission |
 
 Percentages are per site and versioned (`fee_rates`); each booking keeps the
 rates it was agreed at. Change them with `admin_set_fee_rates()`.
@@ -59,7 +59,7 @@ No code and no word from the customer → an admin checks first.
 **Problems**
 - No-show with no code entered → full refund straight away, strike to the freelancer.
 - Anything else → release frozen; admin resolves with release, full refund,
-  or partial refund (taken from the freelancer's share; Privé keeps its fees).
+  or partial refund (taken from the freelancer's share; the platform keeps its fees).
 
 **Cancellations** (copied onto each booking when accepted)
 
@@ -121,7 +121,7 @@ accounts for freelancers (`payout_account_id`).
 
 ## Admin page
 
-`prive-admin.html` is a single page you open in your browser — no build step.
+`getyourtop-admin.html` is a single page you open in your browser — no build step.
 
 - **Sign in:** enter your Supabase project URL and anon public key once (they're
   remembered in that browser), then your admin email and password. Accounts that

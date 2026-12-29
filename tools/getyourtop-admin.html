@@ -3,34 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Privé Admin</title>
+<title>Get Your Top Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --sand: #fdfcf8; --sand-deep: #f4f0e6; --white: #ffffff;
-    --ocean: #1a6b8a; --ocean-deep: #124d64; --ocean-tint: rgba(26,107,138,.09);
-    --ink: #16303b; --mist: #5c7681; --line: #e3ddd0;
-    --gold: #d4b26a; --gold-tint: rgba(212,178,106,.2); --gold-ink: #7d5f22;
+    --sand: #f4f6fb; --sand-deep: #e7ebf5; --white: #ffffff;
+    --ocean: #1f3fbf; --ocean-deep: #172f91; --ocean-tint: rgba(31,63,191,.08);
+    --ink: #101a3d; --mist: #56607a; --line: #dce1ee;
+    --gold: #ffd65c; --gold-tint: rgba(255,214,92,.32); --gold-ink: #6b5200;
     --ok: #2e7450; --ok-tint: rgba(74,155,106,.14);
     --warn: #8a5a12; --warn-tint: rgba(212,150,60,.16);
     --bad: #a33a32; --bad-tint: rgba(163,58,50,.1);
-    --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, sans-serif;
+    --serif: "Instrument Serif", Georgia, serif; --sans: "Hanken Grotesk", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font: 14px/1.55 var(--sans); color: var(--ink); background: var(--sand); -webkit-font-smoothing: antialiased; }
   [hidden] { display: none !important; }
   a { color: var(--ocean); }
   :focus-visible { outline: 2.5px solid var(--ocean); outline-offset: 2px; border-radius: 4px; }
-  h1 { font: 500 30px/1.15 var(--serif); letter-spacing: -.015em; }
-  h2 { font: 500 20px/1.2 var(--serif); }
+  h1 { font: 400 34px/1.05 var(--serif); letter-spacing: -.01em; }
+  h2 { font: 400 24px/1.15 var(--serif); }
   h3 { font-size: 15px; font-weight: 600; }
   .muted { color: var(--mist); } .small { font-size: 12.5px; }
   .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 13px/1 var(--sans);
-         padding: 9px 15px; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; white-space: nowrap; text-decoration: none; }
+         padding: 9px 15px; border-radius: 9px; border: 1.5px solid transparent; cursor: pointer; white-space: nowrap; text-decoration: none; }
   .btn:disabled { opacity: .5; cursor: progress; }
   .btn-primary { background: var(--ocean); color: #fff; } .btn-primary:hover:not(:disabled) { background: var(--ocean-deep); }
   .btn-quiet { background: var(--white); color: var(--ink); border-color: var(--line); } .btn-quiet:hover:not(:disabled) { background: var(--sand-deep); }
@@ -54,8 +54,8 @@
   /* ---------- sign in */
   .connect { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; background: var(--sand-deep); }
   .connect-card { width: 100%; max-width: 440px; background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 32px; box-shadow: 0 12px 32px rgba(22,48,59,.07); }
-  .logo { font: 600 22px var(--serif); color: var(--ocean); letter-spacing: -.02em; }
-  .logo span { color: var(--ink); }
+  .logo { font: 400 25px var(--serif); color: var(--ink); }
+  .logo span { font-style: italic; color: var(--ocean); }
   .connect-card .logo { display: block; margin-bottom: 18px; }
   details.conn { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
   details.conn summary { cursor: pointer; font-weight: 600; font-size: 13px; }
@@ -156,7 +156,7 @@
 <!-- ============================================================ sign in -->
 <div class="connect" id="connect">
   <div class="connect-card">
-    <span class="logo">Privé <span>Admin</span></span>
+    <span class="logo">Get Your Top <span>Admin</span></span>
     <h1 style="font-size:26px;margin-bottom:6px">Sign in</h1>
     <p class="muted" style="margin-bottom:20px">Use your admin account. Only accounts marked as admin in the database can get in.</p>
     <div class="msg msg-bad" id="connect-error" role="alert" hidden></div>
@@ -192,7 +192,7 @@
 <!-- ============================================================ app -->
 <div class="shell" id="app" hidden>
   <aside class="side">
-    <span class="logo" style="margin-bottom:2px">Privé <span>Admin</span></span>
+    <span class="logo" style="margin-bottom:2px">Get Your Top <span>Admin</span></span>
     <div class="who" id="who"></div>
     <nav class="nav" id="nav" aria-label="Admin"></nav>
     <div class="side-foot">
@@ -212,8 +212,8 @@
 <script>
 "use strict";
 /* ==========================================================================
-   Privé Admin
-   Talks to the Privé database with the signed-in admin's session. Every
+   Get Your Top Admin
+   Talks to the Get Your Top database with the signed-in admin's session. Every
    change goes through a database function that checks is_admin(), so this
    page can't do anything an admin couldn't do in SQL — and nothing at all
    for anyone else. Money is moved by the payment worker, not from here.
@@ -379,9 +379,9 @@ function demoApi() {
   const V = { chefs: uid(), stage: uid(), lens: uid() };
   const D = {
     verticals: [
-      { id: V.chefs, slug: "chefs", site_name: "Privé Chef", domain: "privechef.com", noun: "chef", noun_plural: "chefs", tagline: "A private chef, wherever you're staying", active: true, sort_order: 1 },
-      { id: V.stage, slug: "entertainers", site_name: "Privé Stage", domain: null, noun: "entertainer", noun_plural: "entertainers", tagline: "Live entertainment for parties, weddings and villas", active: true, sort_order: 2 },
-      { id: V.lens, slug: "photographers", site_name: "Privé Lens", domain: null, noun: "photographer", noun_plural: "photographers", tagline: "Holiday, wedding and family photographers", active: false, sort_order: 3 },
+      { id: V.chefs, slug: "chefs", site_name: "Get Your Top Chef", domain: "getyourtopchef.com", noun: "chef", noun_plural: "chefs", tagline: "Top private chefs, wherever you're staying", active: true, sort_order: 1 },
+      { id: V.stage, slug: "entertainers", site_name: "Get Your Top Entertainer", domain: null, noun: "entertainer", noun_plural: "entertainers", tagline: "Top entertainers for parties, weddings and villas", active: true, sort_order: 2 },
+      { id: V.lens, slug: "photographers", site_name: "Get Your Top Photographer", domain: null, noun: "photographer", noun_plural: "photographers", tagline: "Top photographers for holidays, weddings and families", active: false, sort_order: 3 },
     ].map((v) => ({ respond_hours: 72, pay_hours: 48, charge_window_days: 30, release_hours: 48, full_refund_days: 7, partial_refund_pct: 50, no_refund_hours: 48, strikes_to_suspend: 2, ...v })),
     fees: [], docTypes: [], profiles: [], freelancers: [], docs: [], bookings: [], payments: [], refunds: [], payouts: [], disputes: [], strikes: [],
   };
@@ -661,7 +661,7 @@ VIEWS.overview = async () => {
      <h2 style="margin-bottom:10px">Money</h2>
      <div class="stats">
        <div class="stat"><div class="v" style="font-size:20px">${moneyMap(c.held)}</div><div class="k">Held for confirmed bookings</div></div>
-       <div class="stat"><div class="v" style="font-size:20px">${moneyMap(c.earned_30d)}</div><div class="k">Privé earnings, last 30 days</div></div>
+       <div class="stat"><div class="v" style="font-size:20px">${moneyMap(c.earned_30d)}</div><div class="k">Platform earnings, last 30 days</div></div>
        ${tile(c.refunds_queued, "Refunds waiting to be sent", "money")}
        ${tile(c.payouts_queued, "Payouts waiting to be sent", "money")}
        ${c.refunds_failed || c.payouts_failed ? tile((c.refunds_failed || 0) + (c.payouts_failed || 0), "Failed — check the worker", "money", true) : ""}
@@ -734,7 +734,7 @@ VIEWS.documents = async () => {
 /* ---------- problems */
 VIEWS.problems = async () => {
   const rows = await state.api.disputes();
-  return head("Problems", "Payment to the freelancer is frozen until you decide. A partial refund comes out of the freelancer's share; Privé keeps its fees.") +
+  return head("Problems", "Payment to the freelancer is frozen until you decide. A partial refund comes out of the freelancer's share; the platform keeps its fees.") +
     (rows.length ? `<div class="rows">${rows.map((d) => {
       const b = d.booking, cur = b.currency;
       const paid = sum(d.money.payments.filter((p) => p.status === "succeeded"), (p) => p.amount_cents);
@@ -839,7 +839,7 @@ async function openBooking(id) {
       ${line("Customer pays", money(b.total_cents, cur), "total")}
       ${line(`Commission (${pct(b.commission_bps)})`, "− " + money(b.commission_cents, cur))}
       ${line("Freelancer gets", money(b.freelancer_cents, cur), "total")}
-      ${line("Privé keeps", money(b.customer_fee_cents + b.commission_cents, cur))}</div>` : '<p class="muted">Priced when the freelancer accepts.</p>'}</section>
+      ${line("Platform keeps", money(b.customer_fee_cents + b.commission_cents, cur))}</div>` : '<p class="muted">Priced when the freelancer accepts.</p>'}</section>
     <section class="card"><h3 style="margin-bottom:8px">Timeline</h3><dl class="kv">
       ${b.status === "requested" ? `<dt>Reply due</dt><dd>${fmtDateTime(b.respond_by)}</dd>` : ""}
       ${b.accepted_at ? `<dt>Accepted</dt><dd>${fmtDateTime(b.accepted_at)}</dd>` : ""}
@@ -927,7 +927,7 @@ VIEWS.sites = async () => {
             <div class="field"><label class="lbl" for="com-${v.id}">Commission from freelancer (%)</label><input id="com-${v.id}" name="commission" inputmode="decimal" value="${cur.commission_bps / 100}"></div>
             <div class="field"><label class="lbl" for="fee-${v.id}">Booking fee from customer (%)</label><input id="fee-${v.id}" name="fee" inputmode="decimal" value="${cur.customer_fee_bps / 100}"></div>
           </div>
-          <p class="small muted" style="margin:-4px 0 10px">On a ${money(30000, "EUR")} job: customer pays ${money(30000 + Math.round(30000 * cur.customer_fee_bps / 10000), "EUR")}, freelancer gets ${money(30000 - Math.round(30000 * cur.commission_bps / 10000), "EUR")}, Privé keeps ${money(Math.round(30000 * (cur.customer_fee_bps + cur.commission_bps) / 10000), "EUR")}.</p>
+          <p class="small muted" style="margin:-4px 0 10px">On a ${money(30000, "EUR")} job: customer pays ${money(30000 + Math.round(30000 * cur.customer_fee_bps / 10000), "EUR")}, freelancer gets ${money(30000 - Math.round(30000 * cur.commission_bps / 10000), "EUR")}, the platform keeps ${money(Math.round(30000 * (cur.customer_fee_bps + cur.commission_bps) / 10000), "EUR")}.</p>
           <button class="btn btn-primary" type="submit">Save fees</button>
           ${hist.length > 1 ? `<details style="margin-top:10px"><summary class="small" style="cursor:pointer">Fee history (${hist.length})</summary><ul class="small muted" style="list-style:none;margin-top:6px;display:grid;gap:3px">${hist.map((h) => `<li>${pct(h.commission_bps)} commission · ${pct(h.customer_fee_bps)} booking fee — ${fmtDate(h.valid_from)} → ${h.valid_to ? fmtDate(h.valid_to) : "now"}</li>`).join("")}</ul></details>` : ""}
         </form>
@@ -935,7 +935,7 @@ VIEWS.sites = async () => {
           <h3 style="margin-bottom:10px">Site</h3>
           <div class="settings-grid">
             <div class="field"><label class="lbl" for="sn-${v.id}">Site name</label><input id="sn-${v.id}" name="site_name" value="${esc(v.site_name)}"></div>
-            <div class="field"><label class="lbl" for="dm-${v.id}">Domain</label><input id="dm-${v.id}" name="domain" value="${esc(v.domain || "")}" placeholder="privechef.com"></div>
+            <div class="field"><label class="lbl" for="dm-${v.id}">Domain</label><input id="dm-${v.id}" name="domain" value="${esc(v.domain || "")}" placeholder="getyourtopchef.com"></div>
             <div class="field"><label class="lbl" for="tg-${v.id}">Tagline</label><input id="tg-${v.id}" name="tagline" value="${esc(v.tagline || "")}"></div>
             <div class="field"><label class="lbl" for="ac-${v.id}">Status</label><select id="ac-${v.id}" name="active"><option value="true" ${v.active ? "selected" : ""}>Live</option><option value="false" ${v.active ? "" : "selected"}>Switched off</option></select></div>
           </div>
@@ -1032,7 +1032,7 @@ document.addEventListener("submit", async (e) => {
 /* ==========================================================================
    Start up
    ========================================================================== */
-const CONFIG_KEY = "prive-admin-config";
+const CONFIG_KEY = "prive-admin-config"; // old name kept so your saved Supabase settings and sign-in carry over
 const loadConfig = () => { try { return JSON.parse(localStorage.getItem(CONFIG_KEY)) || {}; } catch { return {}; } };
 const saveConfig = (c) => { try { localStorage.setItem(CONFIG_KEY, JSON.stringify(c)); } catch {} };
 

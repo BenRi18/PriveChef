@@ -1,7 +1,7 @@
-# Privé — web app
+# Get Your Top — web app
 
-Next.js 15 + Supabase app for the Privé sites (Privé Chef, Privé Stage, Privé
-Lens). One codebase serves every site: the domain decides which one.
+Next.js 15 + Supabase app for the Get Your Top sites (Get Your Top Chef,
+Get Your Top Entertainer, Get Your Top Photographer).
 Same structure as Brighttemp Booking Hub.
 
 ```
@@ -12,7 +12,7 @@ app/(freelancer)   /freelancer — dashboard, onboarding, bookings, services, pa
 app/api/cron       payments (every 15 min), documents (daily)
 features/*         queries.ts (reads) · actions.ts (writes) · schema.ts (zod) · components/
 supabase/          database: migrations 0001–0012, seed, tests
-tools/             prive-admin.html — the admin page (not served by the site)
+tools/             getyourtop-admin.html — the admin page (not served by the site)
 ```
 
 ## How a booking works
@@ -34,18 +34,40 @@ before they act.
 
 ## Payments
 
-There's no payment provider connected yet. `PAYMENTS_PROVIDER` controls it:
+`PAYMENTS_PROVIDER` controls it:
 
 | Value | What happens |
 |---|---|
 | *(empty)* | **Off.** Requests and acceptances work; the Pay button explains payments aren't on yet. Freelancers can't set up payouts, so nobody appears in search until payments are live. |
-| `test` | **Simulated.** Every step works end to end with no real money: a test checkout, a "connect payout account (test)" button for freelancers, and the payments cron "sends" refunds and payouts. A banner says so on every page. Use it to try the whole flow — not on a site real customers use. |
+| `test` | **Simulated.** Every step works end to end with no provider and no real money. A banner says so on every page. |
+| `stripe` | **Stripe Connect.** Real checkout, saved cards, freelancer payout accounts, refunds and transfers. With `sk_test_` keys it's Stripe's test mode (banner shown, test cards only). |
 
-Connecting Stripe Connect or Mangopay replaces three things: `startPayment()`
-in `features/payments/actions.ts` (redirect to the provider's checkout), the
-freelancer payout setup on `/freelancer/payouts` (provider onboarding), and a
-webhook route that calls `record_payment` / `record_card_saved`. The database
-side is already done.
+### How Stripe is wired
+
+Stripe Connect with *separate charges and transfers*: the customer pays
+your Stripe account, the money waits in your Stripe balance, and when
+the database releases it the freelancer's share is transferred to their
+Stripe Express account. The platform's fee is what isn't transferred.
+
+| Step | Where |
+|---|---|
+| Pay now / save card | `features/payments/stripe.ts` → Stripe Checkout |
+| Payment results | `app/api/stripe/webhook/route.ts` → `record_payment` / `record_card_saved` |
+| Freelancer payout account | `/freelancer/payouts` → `/freelancer/payouts/connect` (Stripe onboarding) |
+| Charge saved cards 30 days before, send refunds and payouts | `features/payments/stripe-worker.ts`, run by `/api/cron/payments` every 15 minutes |
+
+Every Stripe call has an idempotency key from our own row id, and every
+webhook is signature-checked and de-duplicated, so retries can't double-charge
+or double-pay. Tests: `npm run test:stripe` (fake Stripe server, no keys needed).
+
+**Who can be paid:** freelancers based in the UK, EU/EEA, Switzerland, the US
+and Canada. Others see "payouts aren't available in your country yet" and
+stay hidden from search.
+
+**Retrying a failed refund or payout** (shown in red on the admin page's
+Money tab): fix the cause, then in the SQL editor run
+`select mark_payout('<payout id>', 'queued');` (or `mark_refund`). The next
+cron run sends it again.
 
 ## Run it locally (WSL)
 
@@ -60,14 +82,14 @@ npm run dev                    # http://localhost:3000
 1. **Database first:** run `supabase/all-in-one.sql` in the Supabase SQL editor
    (skip if done), then make yourself admin (see below).
 2. **Supabase → Authentication → URL configuration:** set Site URL to your
-   domain and add `https://YOUR-DOMAIN/auth/callback` to the redirect URLs.
+   domain and add `https://YOUR-DOMAIN/**` to the redirect URLs (one line per site).
 3. **hPanel → Websites → Add website → Node.js app**, connected to this GitHub repo:
    - Framework: Other / custom · Node 20+
    - Build command: `npm run build`
    - Start command / startup file: `server.js`
 4. **Environment variables** (hPanel, not a committed file) — see `.env.example`:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-   `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL`, `DEFAULT_VERTICAL`, `CRON_SECRET`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL`, `SITE_VERTICAL`, `CRON_SECRET`,
    and `PAYMENTS_PROVIDER` if you want test mode.
    The two `NEXT_PUBLIC_` values are built into the app, so **rebuild after changing them**.
 5. **Scheduled jobs** — either Supabase pg_cron (no secret needed):
@@ -76,8 +98,8 @@ npm run dev                    # http://localhost:3000
    select cron.schedule('expire-docs', '0 3 * * *',    'select public.expire_documents()');
    ```
    or call `/api/cron/payments` every 15 minutes and `/api/cron/documents` daily with
-   `Authorization: Bearer <CRON_SECRET>`. In test mode use the route, because it also
-   simulates sending refunds and payouts.
+   `Authorization: Bearer <CRON_SECRET>`. With Stripe or test mode, use the route:
+   it's what actually charges saved cards and sends refunds and payouts.
 
 `server.js` passes Hostinger's port to Next. Without that, every redirect after a
 form (sign-in, booking, paying) fails — the Brighttemp bug.
@@ -87,8 +109,33 @@ form (sign-in, booking, paying) fails — the Brighttemp bug.
 update profiles set role = 'admin', status = 'approved' where email = 'you@example.com';
 delete from customers where profile_id = (select id from profiles where email = 'you@example.com');
 ```
-Then manage everything from `tools/prive-admin.html`. Signing in to the site as an
+Then manage everything from `tools/getyourtop-admin.html`. Signing in to the site as an
 admin shows a note pointing there.
+
+## One app per site
+
+Each site is its own Hostinger app with its own domain, built from this same
+repo and sharing one Supabase database, one admin page and one Stripe account.
+A fix or feature ships to every site; each site only ever shows its own
+freelancers and bookings.
+
+| | Chef site | Entertainer site |
+|---|---|---|
+| Hostinger app | getyourtopchef.com | the entertainer domain |
+| `SITE_VERTICAL` | `chefs` | `entertainers` |
+| `SITE_URL` | `https://getyourtopchef.com` | `https://` + its domain |
+| Other variables | same Supabase, Stripe and `CRON_SECRET` values | same |
+| Cron job and Stripe webhooks | **here only** | none (the chef app handles every booking) |
+
+- **Links between them**: "Also from us" in the header strip and footer, shown
+  for every other site that has a domain set (admin page → Sites and fees).
+- **Accounts**: freelancers belong to one site; signing in on the other sends
+  them to theirs. A customer's email works on both sites (it's one login system)
+  but each site only shows the bookings made on it.
+- **Supabase → Authentication → URL configuration**: Site URL is the chef
+  domain; add `https://DOMAIN/**` to Redirect URLs **for every site**, so
+  confirmation and reset emails return to the site they came from.
+- **Pushing to GitHub** rebuilds both apps; deploy both after any change.
 
 ## Trying the whole flow in test mode
 

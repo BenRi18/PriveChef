@@ -15,8 +15,8 @@ export default async function FreelancerDashboard() {
   const supabase = await createClient();
   const [{ data: visible }, requests, upcoming, services, slots, names] = await Promise.all([
     supabase.rpc("freelancer_is_visible", { p_freelancer: profile.id }),
-    listBookings({ as: "freelancer", userId: profile.id, scope: "requests" }),
-    listBookings({ as: "freelancer", userId: profile.id, scope: "upcoming", limit: 10 }),
+    listBookings({ as: "freelancer", userId: profile.id, verticalId: f.vertical_id, scope: "requests" }),
+    listBookings({ as: "freelancer", userId: profile.id, verticalId: f.vertical_id, scope: "upcoming", limit: 10 }),
     listMyServices(profile.id),
     myDocumentSlots(profile.id, f.vertical_id),
     countryNames(),

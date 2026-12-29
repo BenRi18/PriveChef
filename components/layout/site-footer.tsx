@@ -1,20 +1,35 @@
 import Link from "next/link";
-import { getVertical } from "@/features/verticals/queries";
+import { getSisterSites, getVertical, siteHref } from "@/features/verticals/queries";
+import { aNoun } from "@/lib/format";
+import { BrandMark } from "./brand";
 
 export async function SiteFooter() {
-  const v = await getVertical();
+  const [v, sisters] = await Promise.all([getVertical(), getSisterSites()]);
   return (
     <footer className="site-footer">
-      <div className="wrap">
-        <p>© {new Date().getFullYear()} {v.site_name} · Private {v.noun_plural}, worldwide</p>
-        <p>
-          <Link href="/faqs">FAQs</Link>
+      <div className="wrap footer-inner">
+        <div>
+          <Link className="logo" href="/"><BrandMark name={v.site_name} /></Link>
+          <p className="footer-note">Top {v.noun_plural}, booked safely, worldwide.</p>
+          {sisters.length ? (
+            <div className="footer-sisters">
+              <p>Also from us</p>
+              {sisters.map((s) => (
+                <a key={s.id} className="logo" href={siteHref(s, "/") ?? "#"}><BrandMark name={s.site_name} /></a>
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <nav className="footer-links" aria-label="Footer">
+          <Link href="/browse">Browse {v.noun_plural}</Link>
           <Link href="/pricing">Pricing</Link>
-          <Link href="/login/freelancer?tab=signup">Join as a {v.noun}</Link>
+          <Link href="/faqs">FAQs</Link>
+          <Link href="/login/freelancer?tab=signup">Join as {aNoun(v)}</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
-        </p>
+        </nav>
       </div>
+      <div className="wrap footer-base">© {new Date().getFullYear()} {v.site_name}</div>
     </footer>
   );
 }

@@ -68,3 +68,8 @@ export function avatarUrl(path: string | null | undefined) {
   if (!path) return null;
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${path}`;
 }
+
+/** "a chef", "an entertainer", "a photographer". */
+export function aNoun(v: { noun: string }) {
+  return `${/^[aeiou]/i.test(v.noun) ? "an" : "a"} ${v.noun}`;
+}

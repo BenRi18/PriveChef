@@ -570,7 +570,7 @@ begin
       if coalesce(p_refund_cents, 0) <= 0 then raise exception 'Enter the amount to refund'; end if;
       refund := queue_refund(b.id, least(p_refund_cents, refundable), 'dispute');
     end if;
-    -- the refund comes out of the freelancer's share; Privé keeps its fees
+    -- the refund comes out of the freelancer's share; the platform keeps its fees
     update bookings set status = 'completed', completed_at = now(), released_at = now() where id = b.id;
     update freelancers set jobs_completed = jobs_completed + 1 where profile_id = b.freelancer_id;
     perform queue_payout(b.id, 'job', b.freelancer_cents - booking_travel_paid(b.id) - refund);

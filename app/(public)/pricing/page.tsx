@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFeeRate, getVertical } from "@/features/verticals/queries";
-import { capitalise, money } from "@/lib/format";
+import { capitalise, money, aNoun } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Pricing" };
 
@@ -28,7 +28,7 @@ export default async function Pricing() {
             <li>Cancel {v.full_refund_days}+ days before for a full refund; {v.partial_refund_pct}% of the {v.noun}&apos;s price back up to {v.no_refund_hours} hours before</li>
             <li>Bookings more than {v.charge_window_days} days away: your card is saved and charged {v.charge_window_days} days before</li>
           </ul>
-          <Link href="/browse" className="btn btn-primary" style={{ marginTop: 22 }}>Find a {v.noun}</Link>
+          <Link href="/browse" className="btn btn-primary" style={{ marginTop: 22 }}>Find {aNoun(v)}</Link>
         </div>
         <div className="card-lg">
           <h2 style={{ fontSize: 22 }}>For {v.noun_plural}</h2>
@@ -41,7 +41,7 @@ export default async function Pricing() {
             <li>Flying in? Get your travel paid early once the customer has paid</li>
             <li>Paid for late cancellations too</li>
           </ul>
-          <Link href="/login/freelancer?tab=signup" className="btn btn-ghost" style={{ marginTop: 22 }}>Apply as a {v.noun}</Link>
+          <Link href="/login/freelancer?tab=signup" className="btn btn-ghost" style={{ marginTop: 22 }}>Apply as {aNoun(v)}</Link>
         </div>
       </div>
 

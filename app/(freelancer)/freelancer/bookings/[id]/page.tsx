@@ -8,6 +8,7 @@ import { PageHeading } from "@/components/layout/portal-shell";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { dateLong, dateTime, isPerUnit, money, pct, time } from "@/lib/format";
 import { hasStarted } from "@/lib/policy";
+import { ensureOnThisSite } from "@/features/verticals/guards";
 
 const DONE: Record<string, string> = {
   accepted: "Price sent. The customer now has time to pay — you'll see their details once they do.",
@@ -19,6 +20,7 @@ export default async function FreelancerBooking({ params, searchParams }: { para
   const [{ id }, sp, { profile, freelancer: f }] = await Promise.all([params, searchParams, requireFreelancer()]);
   const d = await getBooking(id, "freelancer");
   if (!d || d.booking.freelancer_id !== profile.id) notFound();
+  await ensureOnThisSite({ verticalId: d.booking.vertical_id }, `/freelancer/bookings/${d.booking.id}`);
   const { booking: b, counterpart: customer, address, payouts, disputes } = d;
   const place = await countryName(b.country_code);
   const today = new Date().toISOString().slice(0, 10);

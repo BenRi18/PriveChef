@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import type { Customer, Freelancer, Profile } from "@/lib/types";
 import { CUSTOMER_COLUMNS, FREELANCER_COLUMNS } from "@/lib/db/columns";
+import { ensureOnThisSite } from "@/features/verticals/guards";
 
 /** The signed-in user's profile, or null. Cached per request. */
 export const getSession = cache(async (): Promise<{ profile: Profile } | null> => {
@@ -50,5 +51,8 @@ export const requireFreelancer = cache(async () => {
   if (s.profile.status === "suspended" || s.profile.status === "rejected") redirect("/account-status");
   const supabase = await createClient();
   const { data } = await supabase.from("freelancers").select(FREELANCER_COLUMNS).eq("profile_id", s.profile.id).single();
-  return { profile: s.profile, freelancer: data as unknown as Freelancer };
+  const freelancer = data as unknown as Freelancer;
+  // A chef's account lives on the chef site; on another site, go there instead.
+  await ensureOnThisSite({ verticalId: freelancer.vertical_id }, "/freelancer");
+  return { profile: s.profile, freelancer };
 });

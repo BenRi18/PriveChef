@@ -3,11 +3,21 @@ import { updateSession } from "@/lib/supabase/middleware";
 
 /**
  * 1. Passes the hostname through so the app can pick the vertical
- *    (privechef.com → chefs, privestage.com → entertainers…).
- * 2. `?site=<slug>` sets a cookie to preview another vertical on localhost.
+ *    (getyourtopchef.com → chefs, getyourtopentertainer.com → entertainers…).
+ * 2. `?site=<slug>` sets a cookie to preview another vertical locally
+ *    (ignored on live sites, which have SITE_VERTICAL set).
  * 3. Keeps the Supabase session fresh.
  */
 export async function middleware(request: NextRequest) {
+  // An auth email whose link fell back to the bare Site URL
+  // (https://getyourtopchef.com?token_hash=…): finish it at /auth/confirm.
+  const sp = request.nextUrl.searchParams;
+  if (sp.get("token_hash") && sp.get("type") && request.nextUrl.pathname !== "/auth/confirm") {
+    // Built from SITE_URL: behind Hostinger's proxy the request's own URL is the internal 0.0.0.0:3000.
+    const base = (process.env.SITE_URL || request.nextUrl.origin).replace(/\/+$/, "");
+    return NextResponse.redirect(`${base}/auth/confirm${request.nextUrl.search}`, 307);
+  }
+
   const headers = new Headers(request.headers);
   const host = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").split(":")[0];
   headers.set("x-site-host", host.toLowerCase());

@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/env";
@@ -52,7 +53,8 @@ async function signUp(side: Side, formData: FormData): Promise<ActionState> {
     email,
     password,
     options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`,
+      // The email's link comes back to the site they signed up on (templates use {{ .RedirectTo }}).
+      emailRedirectTo: `${siteUrl()}/auth/confirm`,
       data: {
         role: side,
         vertical: vertical.slug,
@@ -64,6 +66,10 @@ async function signUp(side: Side, formData: FormData): Promise<ActionState> {
       },
     },
   });
+
+  // Where to go after confirming (e.g. back to a booking they'd started), if the
+  // email is opened in this browser. Opened elsewhere, they land on their home page.
+  if (next !== fallback) (await cookies()).set("after_confirm", next, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 });
 
   if (error) {
     if (/registered|exists/i.test(error.message)) return { error: "An account with this email already exists. Sign in instead." };
@@ -108,7 +114,7 @@ export async function requestPasswordReset(_prev: ActionState, formData: FormDat
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
+    redirectTo: `${siteUrl()}/auth/confirm`,
   });
   // Same message either way, so the form can't be used to discover accounts.
   return { message: "If that email has an account, a reset link is on its way." };

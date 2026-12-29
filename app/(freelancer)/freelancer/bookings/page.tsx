@@ -9,9 +9,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 const VIEWS = { requests: "Requests", upcoming: "Upcoming", past: "Past" } as const;
 
 export default async function FreelancerBookings({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
-  const [{ profile }, sp, names] = await Promise.all([requireFreelancer(), searchParams, countryNames()]);
+  const [{ profile, freelancer }, sp, names] = await Promise.all([requireFreelancer(), searchParams, countryNames()]);
   const view = (sp.view && sp.view in VIEWS ? sp.view : "requests") as keyof typeof VIEWS;
-  const rows = await listBookings({ as: "freelancer", userId: profile.id, scope: view });
+  const rows = await listBookings({ as: "freelancer", userId: profile.id, verticalId: freelancer.vertical_id, scope: view });
   return (
     <>
       <PageHeading title="Bookings" lede="Reply quickly — fast replies win more bookings." />

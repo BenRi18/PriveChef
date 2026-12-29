@@ -8,12 +8,14 @@ const OPEN = ["requested", "accepted", "confirmed"];
 export async function listBookings(opts: {
   as: "customer" | "freelancer";
   userId: string;
+  /** Only bookings made on this site. */
+  verticalId: string;
   scope?: "upcoming" | "past" | "requests" | "all";
   limit?: number;
 }) {
   const supabase = await createClient();
   const today = new Date().toISOString().slice(0, 10);
-  let q = supabase.from("bookings").select(BOOKING_COLUMNS).eq(opts.as === "customer" ? "customer_id" : "freelancer_id", opts.userId);
+  let q = supabase.from("bookings").select(BOOKING_COLUMNS).eq(opts.as === "customer" ? "customer_id" : "freelancer_id", opts.userId).eq("vertical_id", opts.verticalId);
   if (opts.scope === "upcoming") q = q.in("status", OPEN).gte("event_date", today).order("event_date");
   else if (opts.scope === "requests") q = q.eq("status", "requested").order("event_date");
   else if (opts.scope === "past")

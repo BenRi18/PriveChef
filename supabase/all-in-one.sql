@@ -1,4 +1,4 @@
--- Privé — complete database setup. Generated from migrations/ and seed.sql.
+-- Get Your Top — complete database setup. Generated from migrations/ and seed.sql.
 -- Run once on a fresh Supabase project (SQL editor). Safe to run as a single transaction.
 
 -- ================================================================ 0001_foundation.sql
@@ -756,7 +756,7 @@ create type public.travel_release  as enum ('none', 'requested', 'approved', 're
 -- ================================================================ 0009_payment_tables.sql
 -- 0009 · Payment tables
 --
--- Money never sits in a Privé bank account. A licensed provider (Stripe
+-- Money never sits in the platform's bank account. A licensed provider (Stripe
 -- Connect, Mangopay, Adyen…) takes the customer's payment, holds it, and
 -- pays the freelancer when told to. These tables record what was agreed and
 -- what the provider did; a server worker carries out the queued refunds and
@@ -765,8 +765,8 @@ create type public.travel_release  as enum ('none', 'requested', 'approved', 're
 -- Money model (all in the booking's currency, in cents):
 --   service subtotal  = freelancer's price (× guests/hours where it's per unit)
 --   travel            = quoted by the freelancer when accepting
---   customer fee      = customer_fee_bps of the subtotal   → Privé
---   commission        = commission_bps of the subtotal     → Privé
+--   customer fee      = customer_fee_bps of the subtotal   → platform
+--   commission        = commission_bps of the subtotal     → platform
 --   customer pays     = subtotal + travel + customer fee
 --   freelancer gets   = subtotal − commission + travel
 -- Percentages work in every currency, which a flat €15 fee did not.
@@ -1524,7 +1524,7 @@ begin
       if coalesce(p_refund_cents, 0) <= 0 then raise exception 'Enter the amount to refund'; end if;
       refund := queue_refund(b.id, least(p_refund_cents, refundable), 'dispute');
     end if;
-    -- the refund comes out of the freelancer's share; Privé keeps its fees
+    -- the refund comes out of the freelancer's share; the platform keeps its fees
     update bookings set status = 'completed', completed_at = now(), released_at = now() where id = b.id;
     update freelancers set jobs_completed = jobs_completed + 1 where profile_id = b.freelancer_id;
     perform queue_payout(b.id, 'job', b.freelancer_cents - booking_travel_paid(b.id) - refund);
@@ -1745,8 +1745,95 @@ end $$;
 revoke execute on function public.admin_overview(), public.admin_update_site(uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.admin_overview(), public.admin_update_site(uuid, jsonb) to authenticated;
 
+-- ================================================================ 0013_stripe.sql
+-- =====================================================================
+-- 0013  Stripe
+-- Stripe can deliver the same webhook more than once, and in any order.
+--  1. record_payment ignores a payment it has already recorded as
+--     succeeded, so a repeat can't confirm twice or queue a second refund.
+--  2. stripe_events remembers which webhook events have been handled.
+-- =====================================================================
+
+create table if not exists public.stripe_events (
+  id          text primary key,           -- evt_…
+  type        text not null,
+  received_at timestamptz not null default now()
+);
+alter table public.stripe_events enable row level security;   -- no policies: server only
+revoke all on public.stripe_events from public, anon, authenticated;
+grant select, insert on public.stripe_events to service_role;
+
+create or replace function public.record_payment(
+  p_booking uuid, p_provider text, p_provider_payment_id text,
+  p_amount_cents int, p_currency text, p_status payment_status, p_failure text default null
+) returns text
+language plpgsql security definer set search_path = public as $$
+declare b bookings; paid int; prev payment_status;
+begin
+  select * into b from bookings where id = p_booking for update;
+  if b.id is null then raise exception 'Booking not found'; end if;
+  if upper(p_currency) <> b.currency then raise exception 'Currency % does not match booking (%)', p_currency, b.currency; end if;
+
+  -- already recorded as paid: a repeat (or a late 'failed') changes nothing
+  select status into prev from payments where provider = p_provider and provider_payment_id = p_provider_payment_id;
+  if prev = 'succeeded' then return b.status::text; end if;
+
+  insert into payments (booking_id, provider, provider_payment_id, amount_cents, currency, status, failure_reason, succeeded_at)
+  values (b.id, p_provider, p_provider_payment_id, p_amount_cents, upper(p_currency), p_status, p_failure,
+          case when p_status = 'succeeded' then now() end)
+  on conflict (provider, provider_payment_id) do update
+    set status = excluded.status, failure_reason = excluded.failure_reason,
+        amount_cents = excluded.amount_cents,
+        succeeded_at = coalesce(payments.succeeded_at, excluded.succeeded_at);
+
+  if p_status = 'failed' then
+    -- a scheduled charge on a saved card failed: give the customer 72 hours to fix it
+    if b.status = 'confirmed' and b.card_saved_at is not null and b.charge_retry_by is null then
+      update bookings set charge_retry_by = now() + interval '72 hours' where id = b.id;
+    end if;
+    return b.status::text;
+  end if;
+  if p_status <> 'succeeded' then return b.status::text; end if;
+
+  -- money arrived for a booking that has already ended: send it straight back
+  if b.status in ('cancelled', 'expired', 'declined') then
+    perform queue_refund(b.id, p_amount_cents, 'paid_after_booking_ended');
+    return b.status::text;
+  end if;
+
+  paid := booking_collected(b.id);
+  if paid >= b.total_cents then
+    update bookings set charge_retry_by = null, charge_on = null where id = b.id;
+    perform confirm_paid_booking(b.id);
+  end if;
+  select status into b.status from bookings where id = b.id;
+  return b.status::text;
+end $$;
+
+revoke execute on function public.record_payment(uuid, text, text, int, text, payment_status, text) from public, anon, authenticated;
+grant  execute on function public.record_payment(uuid, text, text, int, text, payment_status, text) to service_role;
+
+-- ================================================================ 0014_rebrand.sql
+-- =====================================================================
+-- 0014  Rebrand: Privé → Get Your Top
+-- Renames the three sites, sets the chef site's domain and new taglines.
+-- The entertainer and photographer domains stay empty until bought:
+-- set them in the admin page (Sites and fees) when they're live.
+-- =====================================================================
+
+update public.verticals set site_name = 'Get Your Top Chef',
+       domain = coalesce(domain, 'getyourtopchef.com'),
+       tagline = 'Top private chefs, wherever you''re staying'
+ where slug = 'chefs';
+update public.verticals set site_name = 'Get Your Top Entertainer',
+       tagline = 'Top entertainers for parties, weddings and villas'
+ where slug = 'entertainers';
+update public.verticals set site_name = 'Get Your Top Photographer',
+       tagline = 'Top photographers for holidays, weddings and families'
+ where slug = 'photographers';
+
 -- ================================================================ seed.sql
--- Seed: countries, the Privé sites, required documents, starting fees.
+-- Seed: countries, the Get Your Top sites, required documents, starting fees.
 -- Safe to re-run. Demo accounts for local testing live in local-test/demo.sql.
 
 -- ---------------------------------------------------------------- countries (ISO 3166-1)
@@ -1776,9 +1863,9 @@ on conflict (code) do nothing;
 
 -- ---------------------------------------------------------------- sites
 insert into public.verticals (slug, site_name, domain, noun, noun_plural, price_unit, tagline, sort_order) values
-  ('chefs',         'Privé Chef',  null, 'chef',         'chefs',         'per person',  'A private chef, wherever you''re staying', 1),
-  ('entertainers',  'Privé Stage', null, 'entertainer',  'entertainers',  'per event',   'Live entertainment for parties, weddings and villas', 2),
-  ('photographers', 'Privé Lens',  null, 'photographer', 'photographers', 'per session', 'Holiday, wedding and family photographers', 3)
+  ('chefs',         'Get Your Top Chef',         'getyourtopchef.com', 'chef',         'chefs',         'per person',  'Top private chefs, wherever you''re staying', 1),
+  ('entertainers',  'Get Your Top Entertainer',  null,                 'entertainer',  'entertainers',  'per event',   'Top entertainers for parties, weddings and villas', 2),
+  ('photographers', 'Get Your Top Photographer', null,                 'photographer', 'photographers', 'per session', 'Top photographers for holidays, weddings and families', 3)
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------- required documents

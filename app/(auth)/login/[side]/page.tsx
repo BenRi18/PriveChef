@@ -8,6 +8,7 @@ import { SignInForm } from "@/features/auth/components/sign-in-form";
 import { SignUpForm } from "@/features/auth/components/sign-up-form";
 import { safeNext } from "@/features/auth/schema";
 import { getCountries } from "@/features/countries/queries";
+import { aNoun } from "@/lib/format";
 
 type Props = { params: Promise<{ side: string }>; searchParams: Promise<{ tab?: string; next?: string; error?: string }> };
 
@@ -29,7 +30,7 @@ export default async function SidePage({ params, searchParams }: Props) {
   return (
     <div className="card-lg">
       <Link href="/login" className="back-link">← Choose a different account type</Link>
-      <h1 style={{ fontSize: 28, marginBottom: 6 }}>{isCustomer ? `Hire a ${v.noun}` : `For ${v.noun_plural}`}</h1>
+      <h1 style={{ fontSize: 28, marginBottom: 6 }}>{isCustomer ? `Hire ${aNoun(v)}` : `For ${v.noun_plural}`}</h1>
       <p className="muted" style={{ marginBottom: 22 }}>
         {isCustomer
           ? next?.startsWith("/customer/book")
@@ -41,7 +42,7 @@ export default async function SidePage({ params, searchParams }: Props) {
       <div className="tabs" role="tablist">
         <Link href={q("signin")} aria-current={tab === "signin" ? "page" : undefined}>Sign in</Link>
         <Link href={q("signup")} aria-current={tab === "signup" ? "page" : undefined}>
-          {isCustomer ? "Create account" : `Apply as a ${v.noun}`}
+          {isCustomer ? "Create account" : `Apply as ${aNoun(v)}`}
         </Link>
       </div>
 

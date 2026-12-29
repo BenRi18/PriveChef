@@ -29,7 +29,7 @@ grant execute on function pg_temp.as_user(text), pg_temp.as_server(), pg_temp.ex
 \echo
 \echo ===== Seed and sign-up
 reset role;
-select pg_temp.check((select string_agg(site_name, ', ' order by sort_order) from verticals) = 'Privé Chef, Privé Stage, Privé Lens', 'sites seeded with Privé names');
+select pg_temp.check((select string_agg(site_name, ', ' order by sort_order) from verticals) = 'Get Your Top Chef, Get Your Top Entertainer, Get Your Top Photographer', 'sites seeded with Get Your Top names');
 select pg_temp.check(not exists (select 1 from verticals where site_name ilike '%isla%'), 'no islachef branding left');
 select pg_temp.check((select count(*) from fee_rates where valid_to is null) = 3, 'every site has current fee rates');
 select pg_temp.check((select currency from countries where code = 'GB') = 'GBP', 'countries carry their currency');
@@ -122,6 +122,15 @@ select pg_temp.check(record_payment(:'bk_a', 'stripe', 'pi_a', 60700, 'EUR', 'pe
 select pg_temp.expect_error(format($$select record_payment(%L, 'stripe', 'pi_bad', 60700, 'GBP', 'succeeded')$$, :'bk_a'), 'wrong currency rejected');
 select pg_temp.check(record_payment(:'bk_a', 'stripe', 'pi_a', 60700, 'EUR', 'succeeded') = 'confirmed', 'payment confirms the booking');
 select pg_temp.check((select count(*) from payments where booking_id = :'bk_a') = 1, 'webhook retries update the same payment row');
+reset role;
+select arrival_code as code_before from bookings where id = :'bk_a' \gset
+select pg_temp.as_server();
+select pg_temp.check(record_payment(:'bk_a', 'stripe', 'pi_a', 60700, 'EUR', 'succeeded') = 'confirmed', 'repeated Stripe event: still confirmed');
+select pg_temp.check(record_payment(:'bk_a', 'stripe', 'pi_a', 60700, 'EUR', 'failed') = 'confirmed', 'late failed event after success is ignored');
+reset role;
+select pg_temp.check((select arrival_code from bookings where id = :'bk_a') = :'code_before', 'repeat does not change the arrival code');
+select pg_temp.check((select status from payments where provider_payment_id = 'pi_a') = 'succeeded' and (select charge_retry_by from bookings where id = :'bk_a') is null, 'payment stays succeeded, no retry window opened');
+select pg_temp.as_server();
 
 select pg_temp.as_user(:sarah);
 select my_arrival_code(:'bk_a') as code_a \gset
@@ -159,7 +168,7 @@ select pg_temp.check((run_payment_jobs()->>'released')::int = 1, 'released after
 reset role;
 select pg_temp.check((select status from bookings where id = :'bk_a') = 'completed', 'booking completed on release');
 select pg_temp.check((select amount_cents from payouts where booking_id = :'bk_a' and kind = 'job') = 29920, 'job payout = 549.20 − 250.00 travel already paid');
-select pg_temp.check((select sum(amount_cents) from payouts where booking_id = :'bk_a') + 1700 + 4080 = 60700, 'payouts + Privé fees = exactly what the customer paid');
+select pg_temp.check((select sum(amount_cents) from payouts where booking_id = :'bk_a') + 1700 + 4080 = 60700, 'payouts + platform fees = exactly what the customer paid');
 select pg_temp.check((select jobs_completed from freelancers where profile_id = :marco) = 1, 'jobs completed counts the release');
 select pg_temp.as_server();
 select mark_payout(id, 'done', 'tr_123') from payouts where booking_id = :'bk_a';
@@ -188,6 +197,20 @@ select pg_temp.check(report_problem(:'bk_b', 'no_show', 'Nobody came') = 'refund
 reset role;
 select pg_temp.check((select amount_cents from refunds where booking_id = :'bk_b') = 9450, 'full amount refunded, booking fee included');
 select pg_temp.check((select status from bookings where id = :'bk_b') = 'cancelled', 'booking cancelled');
+select pg_temp.as_server();
+select record_payment(:'bk_b', 'stripe', 'pi_b', 9450, 'EUR', 'succeeded');
+reset role;
+select pg_temp.check((select count(*) from refunds where booking_id = :'bk_b') = 1, 'repeated payment event after cancelling does not refund twice');
+select pg_temp.as_server();
+select record_payment(:'bk_b', 'stripe', 'pi_b_late', 9450, 'EUR', 'succeeded');
+reset role;
+select pg_temp.check((select count(*) from refunds where booking_id = :'bk_b' and reason = 'paid_after_booking_ended') = 1, 'a genuinely new payment after cancelling is refunded');
+select pg_temp.as_server();
+select pg_temp.check((select count(*) from stripe_events) = 0, 'server can read processed Stripe events');
+insert into stripe_events (id, type) values ('evt_test', 'test');
+select pg_temp.as_user(:sarah);
+select pg_temp.expect_error('select * from stripe_events', 'customers cannot read Stripe events');
+reset role;
 select pg_temp.check((select count(*) from strikes where freelancer_id = :lucia) = 1, 'freelancer gets a strike');
 select pg_temp.check((select status from profiles where id = :lucia) = 'approved', 'one strike does not suspend');
 
@@ -358,8 +381,8 @@ select pg_temp.as_user(:admin);
 select admin_overview() as ov \gset
 select pg_temp.check((:'ov'::jsonb->>'pending_freelancers')::int >= 0 and :'ov'::jsonb ? 'held', 'overview returns counts and money held');
 select pg_temp.check((:'ov'::jsonb->'earned_30d'->>'EUR')::int > 0, 'overview shows earnings from completed jobs');
-select admin_update_site((select id from verticals where slug = 'entertainers'), '{"site_name":"Privé Stage","domain":"PriveStage.com","release_hours":24}');
-select pg_temp.check((select domain from verticals where slug = 'entertainers') = 'privestage.com' and (select release_hours from verticals where slug = 'entertainers') = 24, 'admin edits site settings');
+select admin_update_site((select id from verticals where slug = 'entertainers'), '{"site_name":"Get Your Top Entertainer","domain":"GetYourTopEntertainer.com","release_hours":24}');
+select pg_temp.check((select domain from verticals where slug = 'entertainers') = 'getyourtopentertainer.com' and (select release_hours from verticals where slug = 'entertainers') = 24, 'admin edits site settings');
 select pg_temp.expect_error($$select admin_update_site((select id from verticals where slug = 'chefs'), '{"charge_window_days":3}')$$, 'settings that break the refund tiers are refused');
 select pg_temp.expect_error($$select admin_update_site((select id from verticals where slug = 'chefs'), '{"id":"x"}')$$, 'unknown settings are refused');
 select pg_temp.as_user(:sarah);

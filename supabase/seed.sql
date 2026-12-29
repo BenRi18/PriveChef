@@ -1,4 +1,4 @@
--- Seed: countries, the Privé sites, required documents, starting fees.
+-- Seed: countries, the Get Your Top sites, required documents, starting fees.
 -- Safe to re-run. Demo accounts for local testing live in local-test/demo.sql.
 
 -- ---------------------------------------------------------------- countries (ISO 3166-1)
@@ -28,9 +28,9 @@ on conflict (code) do nothing;
 
 -- ---------------------------------------------------------------- sites
 insert into public.verticals (slug, site_name, domain, noun, noun_plural, price_unit, tagline, sort_order) values
-  ('chefs',         'Privé Chef',  null, 'chef',         'chefs',         'per person',  'A private chef, wherever you''re staying', 1),
-  ('entertainers',  'Privé Stage', null, 'entertainer',  'entertainers',  'per event',   'Live entertainment for parties, weddings and villas', 2),
-  ('photographers', 'Privé Lens',  null, 'photographer', 'photographers', 'per session', 'Holiday, wedding and family photographers', 3)
+  ('chefs',         'Get Your Top Chef',         'getyourtopchef.com', 'chef',         'chefs',         'per person',  'Top private chefs, wherever you''re staying', 1),
+  ('entertainers',  'Get Your Top Entertainer',  null,                 'entertainer',  'entertainers',  'per event',   'Top entertainers for parties, weddings and villas', 2),
+  ('photographers', 'Get Your Top Photographer', null,                 'photographer', 'photographers', 'per session', 'Top photographers for holidays, weddings and families', 3)
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------- required documents

@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { paymentsProvider } from "@/lib/env";
+import { runStripeJobs } from "@/features/payments/stripe-worker";
 
 /**
  * Run every 15 minutes (Hostinger cron, cron-job.org…) with
@@ -9,8 +10,8 @@ import { paymentsProvider } from "@/lib/env";
  * Expires unanswered/unpaid bookings, cancels failed card charges and
  * releases finished jobs. In test mode it also "sends" queued refunds and
  * payouts and charges saved cards that are due, so the whole flow can be
- * tried without a provider. With a real provider, that part is replaced by
- * calls to the provider (see README).
+ * tried without a provider. With PAYMENTS_PROVIDER=stripe it charges the
+ * saved cards that are due and sends refunds and payouts through Stripe.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -38,5 +39,7 @@ export async function GET(request: Request) {
     for (const r of refunds ?? []) { await admin.rpc("mark_refund", { p_refund: r.id, p_status: "done", p_provider_id: `test_re_${r.id.slice(0, 8)}` }); simulated.refunds++; }
     for (const p of payouts ?? []) { await admin.rpc("mark_payout", { p_payout: p.id, p_status: "done", p_provider_id: `test_tr_${p.id.slice(0, 8)}` }); simulated.payouts++; }
   }
-  return Response.json({ jobs, simulated: paymentsProvider() === "test" ? simulated : undefined });
+  const stripe = paymentsProvider() === "stripe" ? await runStripeJobs() : undefined;
+  if (stripe?.errors.length) console.error("[stripe] cron", stripe.errors);
+  return Response.json({ jobs, simulated: paymentsProvider() === "test" ? simulated : undefined, stripe });
 }

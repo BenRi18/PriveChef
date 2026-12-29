@@ -9,6 +9,7 @@ import { PageHeading } from "@/components/layout/portal-shell";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { dateLong, dateTime, isPerUnit, money, pct, time } from "@/lib/format";
 import { customerCancelPreview, hasStarted } from "@/lib/policy";
+import { ensureOnThisSite } from "@/features/verticals/guards";
 
 const ENDED: Record<string, string> = {
   declined: "can't make this date",
@@ -19,6 +20,7 @@ export default async function CustomerBooking({ params, searchParams }: { params
   const [{ id }, sp, { profile }] = await Promise.all([params, searchParams, requireCustomer()]);
   const d = await getBooking(id, "customer");
   if (!d || d.booking.customer_id !== profile.id) notFound();
+  await ensureOnThisSite({ verticalId: d.booking.vertical_id }, `/customer/bookings/${d.booking.id}`);
   const { booking: b, address, arrivalCode, counterpart: fr, whatsapp, payments, refunds, disputes, collected } = d;
   const place = await countryName(b.country_code);
   const name = b.freelancer_name ?? "your freelancer";
@@ -44,7 +46,14 @@ export default async function CustomerBooking({ params, searchParams }: { params
       <PageHeading title={`${b.service_title ?? "Booking"} with ${name}`} lede={`${b.reference} · requested ${dateLong(b.created_at)}`} action={<StatusBadge status={b.status} />} />
 
       {sp.sent ? <p className="form-msg ok">Request sent. {first} will reply by {dateTime(b.respond_by)} with the full price. Nothing has been charged.</p> : null}
-      {sp.done === "paid" ? <p className="form-msg ok">{b.card_saved_at && b.charge_on ? `Booking confirmed. Your card is saved and will be charged on ${dateLong(b.charge_on)}.` : "Paid — your booking is confirmed."}</p> : null}
+      {sp.done === "paid" && b.status === "accepted" ? (
+        <>
+          {/* Stripe tells us by webhook, usually within seconds of the redirect back. */}
+          <meta httpEquiv="refresh" content="4" />
+          <p className="form-msg ok">Thanks — we&apos;re confirming your payment. This page updates in a few seconds.</p>
+        </>
+      ) : null}
+      {sp.done === "paid" && b.status === "confirmed" ? <p className="form-msg ok">{b.card_saved_at && b.charge_on ? `Booking confirmed. Your card is saved and will be charged on ${dateLong(b.charge_on)}.` : "Paid — your booking is confirmed."}</p> : null}
       {sp.done === "cancelled" ? <p className="form-msg ok">Booking cancelled.{refunds.length ? ` A refund of ${money(refunds.reduce((t, r) => t + r.amount_cents, 0), cur)} is on its way.` : ""}</p> : null}
 
       <div className="profile-layout" style={{ gridTemplateColumns: "1fr 340px", gap: 28 }}>
@@ -73,7 +82,10 @@ export default async function CustomerBooking({ params, searchParams }: { params
             </div>
           ) : null}
           {b.status === "confirmed" && b.charge_retry_by ? (
-            <p className="form-msg error">We couldn&apos;t charge your card. Contact us before {dateTime(b.charge_retry_by)} to keep this booking.</p>
+            <div className="card">
+              <p className="form-msg error" style={{ marginBottom: 12 }}>We couldn&apos;t charge your saved card. Pay by {dateTime(b.charge_retry_by)} to keep this booking.</p>
+              <PayButton bookingId={b.id} label={`Pay ${money(b.total_cents - collected, cur)} now`} />
+            </div>
           ) : null}
           {b.status === "confirmed" && b.card_saved_at && b.charge_on && !b.charge_retry_by ? (
             <p className="note">Your card is saved and will be charged {money(b.total_cents, cur)} on {dateLong(b.charge_on)}.</p>

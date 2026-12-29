@@ -6,11 +6,11 @@ import { countryNames } from "@/features/countries/queries";
 import { BookingRow } from "@/features/bookings/components/booking-row";
 import { PageHeading } from "@/components/layout/portal-shell";
 import { EmptyState } from "@/components/ui/empty-state";
-import { dateTime } from "@/lib/format";
+import { dateTime, aNoun } from "@/lib/format";
 
 export default async function CustomerDashboard() {
   const [{ profile }, v, names] = await Promise.all([requireCustomer(), getVertical(), countryNames()]);
-  const upcoming = await listBookings({ as: "customer", userId: profile.id, scope: "upcoming", limit: 10 });
+  const upcoming = await listBookings({ as: "customer", userId: profile.id, verticalId: v.id, scope: "upcoming", limit: 10 });
   const toPay = upcoming.filter((b) => b.status === "accepted");
   const waiting = upcoming.filter((b) => b.status === "requested");
   const row = (b: (typeof upcoming)[number]) => (
@@ -22,7 +22,7 @@ export default async function CustomerDashboard() {
       <PageHeading
         title={`Hello, ${profile.first_name || "there"}`}
         lede="Your bookings, and anything waiting on you."
-        action={<Link href="/browse" className="btn btn-primary">Book a {v.noun}</Link>}
+        action={<Link href="/browse" className="btn btn-primary">Book {aNoun(v)}</Link>}
       />
       {toPay.map((b) => (
         <div key={b.id} className="note note-warn" style={{ marginBottom: 12 }}>
@@ -37,7 +37,7 @@ export default async function CustomerDashboard() {
       </div>
       <div className="card-head"><h2 style={{ fontSize: 22 }}>Coming up</h2><Link href="/customer/bookings" className="small">All bookings</Link></div>
       {upcoming.length ? <div className="list">{upcoming.map(row)}</div>
-        : <EmptyState title="Nothing booked yet" body={`Find a ${v.noun} for your next dinner, party or trip. Requests are free.`} href="/browse" cta={`Browse ${v.noun_plural}`} />}
+        : <EmptyState title="Nothing booked yet" body={`Find ${aNoun(v)} for your next dinner, party or trip. Requests are free.`} href="/browse" cta={`Browse ${v.noun_plural}`} />}
     </>
   );
 }
